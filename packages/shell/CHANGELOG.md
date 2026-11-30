@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.1
+
+Peer ranges only (design#247, fachwerk#359). No code change.
+
+- `@hansenexus/ui` peer widened from `^0.6.0` to `^0.6.0 || ^0.7.0`, so an app can adopt ui 0.7.0
+  (mask recipe tokens, design#243) next to the shell without a peer warning.
+- `@hansenexus/tokens` peer widened from `^0.9.0` to `>=0.9.0 <0.14.0`. ui 0.7.0 needs tokens
+  `^0.13.0`, which the old range excluded; the shell uses semantic tokens only and builds and
+  tests against tokens 0.13.0 in the workspace.
+
 ## 0.4.0
 
 Page patterns on top of the 0.3 layouts (design#240, fachwerk#309). Needs `@hansenexus/ui` 0.6.0.
