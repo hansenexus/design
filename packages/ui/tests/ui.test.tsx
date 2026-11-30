@@ -156,6 +156,53 @@ describe("markup", () => {
     }
   });
 
+  test("Button link: inline text, focus ring kept, no control height or target (design#252)", () => {
+    const classes = (html: string) => html.match(/class="([^"]*)"/)?.[1].split(" ") ?? [];
+    const cls = classes(renderToStaticMarkup(<ui.Button variant="link">Termin absagen</ui.Button>));
+    for (const c of [
+      "text-hn-action-text",
+      "bg-transparent",
+      "border-transparent",
+      "hover:underline",
+      "px-0",
+      "text-hn-control-md",
+      "focus-visible:outline-hn-focus-ring",
+    ])
+      expect(cls).toContain(c);
+    expect(cls).not.toContain("min-h-hn-target");
+    expect(cls.some((c) => /^(h|size|min-w)-hn-/.test(c))).toBe(false);
+    expect(cls.some((c) => c.startsWith("aria-pressed:"))).toBe(false);
+    // One gap, one radius, one icon size per size, as for the other variants.
+    for (const size of ["xs", "sm", "md", "lg", "icon-xs", "icon-sm", "icon", "icon-lg"] as const) {
+      const c = classes(
+        renderToStaticMarkup(
+          <ui.Button variant="link" size={size}>
+            x
+          </ui.Button>
+        )
+      );
+      expect(c).not.toContain("min-h-hn-target");
+      expect(c.filter((x) => /^gap-/.test(x)).length).toBeLessThanOrEqual(1);
+      expect(c.filter((x) => /^rounded-/.test(x))).toHaveLength(1);
+      expect(c.filter((x) => /_svg\]:size-/.test(x))).toHaveLength(1);
+      expect(c.filter((x) => /^p[xy]?-/.test(x))).toHaveLength(1);
+    }
+    // asChild hands the look to the link: an <a> with no type attribute.
+    const a = renderToStaticMarkup(
+      <ui.Button variant="link" asChild>
+        <a href="/termin/cancel">Termin absagen</a>
+      </ui.Button>
+    );
+    expect(a.startsWith("<a")).toBe(true);
+    expect(a).toContain('href="/termin/cancel"');
+    expect(a).toContain('data-variant="link"');
+    expect(a).not.toContain("type=");
+    // The other variants keep the target.
+    expect(renderToStaticMarkup(<ui.Button variant="ghost">Go</ui.Button>)).toContain(
+      "min-h-hn-target"
+    );
+  });
+
   test("atoms read the mask tokens (design#243): size, padding, type, per-family corner, frame", () => {
     const button = renderToStaticMarkup(<ui.Button>Go</ui.Button>);
     for (const c of [
