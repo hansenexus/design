@@ -205,6 +205,37 @@ const AUDIT = [
   },
 ] as const;
 
+const AGE_OPTIONS = ["under 50", "50–69", "70+"] as const;
+
+/**
+ * The second brand action and the selected option button (design#253): a pack sets
+ * action.accent and action.selected*; under the core both alias today's look.
+ */
+function ButtonAccentAndSelected() {
+  const [age, setAge] = useState<string>(AGE_OPTIONS[1]);
+  return (
+    <div className="flex flex-wrap items-center gap-2.5" data-testid="button-accent-selected">
+      <Button variant="accent">Book a fitting</Button>
+      <Button variant="accent" size="sm">
+        Start the test
+      </Button>
+      {AGE_OPTIONS.map((option) => (
+        <Button
+          key={option}
+          variant="outline"
+          aria-pressed={age === option}
+          onClick={() => setAge(option)}
+        >
+          {option}
+        </Button>
+      ))}
+      <Button variant="ghost" size="icon" aria-label="Helpful" aria-pressed>
+        <Check />
+      </Button>
+    </div>
+  );
+}
+
 function Kit() {
   return (
     <main className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-10 sm:px-10">
@@ -267,6 +298,7 @@ function Kit() {
               Disabled
             </Button>
           </div>
+          <ButtonAccentAndSelected />
         </Spec>
         <Spec title="Switch">
           <div className="flex flex-col items-start gap-1">

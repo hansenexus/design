@@ -31,6 +31,11 @@ public enum HNDensity: String, CaseIterable, Sendable {
 /// In SwiftUI, `Color.hn(theme)` follows the system appearance instead of a fixed mode.
 public struct HNColors: Sendable, Equatable {
   public struct Action: Sendable, Equatable {
+    /// A second brand action fill (Button variant accent, design#253). The core aliases primary; a pack points it at its second colour
+    public let accent: HNRGBA
+    public let accentHover: HNRGBA
+    /// Text on the accent fill
+    public let accentInk: HNRGBA
     /// Destructive fill (Scale to 2)
     public let danger: HNRGBA
     /// Text on the danger fill
@@ -40,6 +45,13 @@ public struct HNColors: Sendable, Equatable {
     public let primaryHover: HNRGBA
     /// Text on the lime fill
     public let primaryInk: HNRGBA
+    /// Fill of a selected option button (aria-pressed, design#253); the core matches Toggle's on state
+    public let selected: HNRGBA
+    public let selectedHover: HNRGBA
+    /// Text on the selected fill
+    public let selectedInk: HNRGBA
+    /// Edge of a selected option button
+    public let selectedLine: HNRGBA
     /// Links, text actions
     public let text: HNRGBA
     public let textHover: HNRGBA
@@ -216,11 +228,18 @@ public struct HNColors: Sendable, Equatable {
 
   static let hansenexusDark = HNColors(
     action: Action(
+      accent: HNRGBA(0x42C501),
+      accentHover: HNRGBA(0x8BE45F),
+      accentInk: HNRGBA(0x16140F),
       danger: HNRGBA(0xFF7A66),
       dangerInk: HNRGBA(0x16140F),
       primary: HNRGBA(0x42C501),
       primaryHover: HNRGBA(0x8BE45F),
       primaryInk: HNRGBA(0x16140F),
+      selected: HNRGBA(0x253515),
+      selectedHover: HNRGBA(0x253515),
+      selectedInk: HNRGBA(0xF4F0E6),
+      selectedLine: HNRGBA(0x42C501),
       text: HNRGBA(0x42C501),
       textHover: HNRGBA(0x8BE45F)
     ),
@@ -317,11 +336,18 @@ public struct HNColors: Sendable, Equatable {
 
   static let hansenexusLight = HNColors(
     action: Action(
+      accent: HNRGBA(0x42C501),
+      accentHover: HNRGBA(0x8BE45F),
+      accentInk: HNRGBA(0x16140F),
       danger: HNRGBA(0xB3261E),
       dangerInk: HNRGBA(0xFBF8F1),
       primary: HNRGBA(0x42C501),
       primaryHover: HNRGBA(0x8BE45F),
       primaryInk: HNRGBA(0x16140F),
+      selected: HNRGBA(0xE1ECD0),
+      selectedHover: HNRGBA(0xE1ECD0),
+      selectedInk: HNRGBA(0x16140F),
+      selectedLine: HNRGBA(0x42C501),
       text: HNRGBA(0x2B7300),
       textHover: HNRGBA(0x1F5500)
     ),
@@ -418,11 +444,18 @@ public struct HNColors: Sendable, Equatable {
 
   static let kommandantDark = HNColors(
     action: Action(
+      accent: HNRGBA(0x42C501),
+      accentHover: HNRGBA(0x8BE45F),
+      accentInk: HNRGBA(0x16140F),
       danger: HNRGBA(0xFF7A66),
       dangerInk: HNRGBA(0x16140F),
       primary: HNRGBA(0x42C501),
       primaryHover: HNRGBA(0x8BE45F),
       primaryInk: HNRGBA(0x16140F),
+      selected: HNRGBA(0x1F2A12),
+      selectedHover: HNRGBA(0x1F2A12),
+      selectedInk: HNRGBA(0xF4F0E6),
+      selectedLine: HNRGBA(0x42C501),
       text: HNRGBA(0x8BE45F),
       textHover: HNRGBA(0xB0ED92)
     ),
@@ -519,11 +552,18 @@ public struct HNColors: Sendable, Equatable {
 
   static let kommandantLight = HNColors(
     action: Action(
+      accent: HNRGBA(0x42C501),
+      accentHover: HNRGBA(0x8BE45F),
+      accentInk: HNRGBA(0x16140F),
       danger: HNRGBA(0xB3261E),
       dangerInk: HNRGBA(0xFBF8F1),
       primary: HNRGBA(0x42C501),
       primaryHover: HNRGBA(0x8BE45F),
       primaryInk: HNRGBA(0x16140F),
+      selected: HNRGBA(0xE1ECD0),
+      selectedHover: HNRGBA(0xE1ECD0),
+      selectedInk: HNRGBA(0x16140F),
+      selectedLine: HNRGBA(0x42C501),
       text: HNRGBA(0x2B7300),
       textHover: HNRGBA(0x1F5500)
     ),
@@ -620,11 +660,18 @@ public struct HNColors: Sendable, Equatable {
 
   static let portalDark = HNColors(
     action: Action(
+      accent: HNRGBA(0x42C501),
+      accentHover: HNRGBA(0x8BE45F),
+      accentInk: HNRGBA(0x16140F),
       danger: HNRGBA(0xFF7A66),
       dangerInk: HNRGBA(0x16140F),
       primary: HNRGBA(0x42C501),
       primaryHover: HNRGBA(0x8BE45F),
       primaryInk: HNRGBA(0x16140F),
+      selected: HNRGBA(0x253515),
+      selectedHover: HNRGBA(0x253515),
+      selectedInk: HNRGBA(0xF4F0E6),
+      selectedLine: HNRGBA(0x42C501),
       text: HNRGBA(0x42C501),
       textHover: HNRGBA(0x8BE45F)
     ),
@@ -721,11 +768,18 @@ public struct HNColors: Sendable, Equatable {
 
   static let portalLight = HNColors(
     action: Action(
+      accent: HNRGBA(0x42C501),
+      accentHover: HNRGBA(0x8BE45F),
+      accentInk: HNRGBA(0x16140F),
       danger: HNRGBA(0xB3261E),
       dangerInk: HNRGBA(0xFBF8F1),
       primary: HNRGBA(0x42C501),
       primaryHover: HNRGBA(0x8BE45F),
       primaryInk: HNRGBA(0x16140F),
+      selected: HNRGBA(0xE1ECD0),
+      selectedHover: HNRGBA(0xE1ECD0),
+      selectedInk: HNRGBA(0x16140F),
+      selectedLine: HNRGBA(0x42C501),
       text: HNRGBA(0x2B7300),
       textHover: HNRGBA(0x1F5500)
     ),
@@ -822,11 +876,18 @@ public struct HNColors: Sendable, Equatable {
 
   static let lexilinkDark = HNColors(
     action: Action(
+      accent: HNRGBA(0xF3821D),
+      accentHover: HNRGBA(0xF3821D),
+      accentInk: HNRGBA(0x070707),
       danger: HNRGBA(0xFF655A),
       dangerInk: HNRGBA(0x070707),
       primary: HNRGBA(0xF3821D),
       primaryHover: HNRGBA(0xF3821D),
       primaryInk: HNRGBA(0x070707),
+      selected: HNRGBA(0x1C1712),
+      selectedHover: HNRGBA(0x1C1712),
+      selectedInk: HNRGBA(0xEFEBE2),
+      selectedLine: HNRGBA(0xF3821D),
       text: HNRGBA(0xEFEBE2),
       textHover: HNRGBA(0xEFEBE2)
     ),
@@ -923,11 +984,18 @@ public struct HNColors: Sendable, Equatable {
 
   static let lexilinkLight = HNColors(
     action: Action(
+      accent: HNRGBA(0xF3821D),
+      accentHover: HNRGBA(0xF3821D),
+      accentInk: HNRGBA(0x070707),
       danger: HNRGBA(0xD40C1A),
       dangerInk: HNRGBA(0xFFFFFF),
       primary: HNRGBA(0xF3821D),
       primaryHover: HNRGBA(0xF3821D),
       primaryInk: HNRGBA(0x070707),
+      selected: HNRGBA(0xFFFFFF),
+      selectedHover: HNRGBA(0xFFFFFF),
+      selectedInk: HNRGBA(0x070707),
+      selectedLine: HNRGBA(0xF3821D),
       text: HNRGBA(0x070707),
       textHover: HNRGBA(0x070707)
     ),
