@@ -1,6 +1,6 @@
 {
   "name": "@hansenexus/shell",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "hansenexus app shell: work, focus, full and session layouts over a nav column, a page column (sticky header, scrolling slot, fixed footer bar) and an optional aside; a drawer and bottom sheet on phones; a ⌘K container that takes external command sets or a whole palette; capability-based nav visibility. Semantic tokens only.",
   "license": "MIT",
   "keywords": [
@@ -46,8 +46,8 @@
     "radix-ui": "1.6.7"
   },
   "peerDependencies": {
-    "@hansenexus/tokens": ">=0.9.0 <0.14.0",
-    "@hansenexus/ui": "^0.6.0 || ^0.7.0",
+    "@hansenexus/tokens": ">=0.9.0 <0.15.0",
+    "@hansenexus/ui": "^0.6.0 || ^0.7.0 || ^0.8.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
