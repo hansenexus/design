@@ -1,0 +1,59 @@
+{
+  "palette": {
+    "$type": "color",
+    "bargsten": {
+      "$description": "Bargsten Hörakustik's corporate identity as it ships today (hn-monorepo apps/bargsten/src/app/globals.css, :root). Only this direction's tokens reference it.",
+      "teal": {
+        "$value": "#80a5a9",
+        "$description": "--teal: the brand teal, decoration only (2.4:1 on cream)"
+      },
+      "teal-deep": {
+        "$value": "#4f7174",
+        "$description": "--teal-deep, shadcn primary: the one action, white-text safe (5.3:1)"
+      },
+      "teal-press": {
+        "$value": "#57787a",
+        "$description": "Hover of the action: globals.css draws bg-primary/90 (#607e80 on cream, 4.4:1 with white); 95% keeps white text at 4.8:1"
+      },
+      "teal-ink": {
+        "$value": "#39565a",
+        "$description": "--teal-ink, shadcn secondary-foreground: teal as dark text"
+      },
+      "teal-tint": {
+        "$value": "#e3eaeb",
+        "$description": "--teal-tint, shadcn secondary and muted"
+      },
+      "teal-wash": {
+        "$value": "#f1f5f5",
+        "$description": "teal-tint at 50% on white: hover and the tinted row. Full teal-tint holds muted ink and teal text below 4.5:1"
+      },
+      "coral-deep": {
+        "$value": "#e15a30",
+        "$description": "--coral-deep, shadcn accent: the second call to action (design#253 gives it a core token)"
+      },
+      "coral-ink": {
+        "$value": "#a8441f",
+        "$description": "--coral-ink, shadcn destructive"
+      },
+      "cream": { "$value": "#f8f3ef", "$description": "--cream, shadcn background: the page" },
+      "white": { "$value": "#ffffff", "$description": "shadcn card and popover" },
+      "ink": { "$value": "#1a1a1a", "$description": "--ink, shadcn foreground" },
+      "muted": {
+        "$value": "#6e6a64",
+        "$description": "--muted-brand, shadcn muted-foreground"
+      },
+      "sand": {
+        "$value": "#e6ded4",
+        "$description": "--border-brand, shadcn border and input: dividers and card frames"
+      },
+      "sand-deep": {
+        "$value": "#8a847c",
+        "$description": "Control outlines (input, checkbox, radio). globals.css frames them in sand (1.2:1); WCAG 1.4.11 needs 3:1, this is the lightest warm grey that holds it on every surface"
+      },
+      "sand-shade": {
+        "$value": "#ddd3c7",
+        "$description": "Skeleton highlight, a step under sand"
+      }
+    }
+  }
+}

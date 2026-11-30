@@ -256,6 +256,7 @@ test("compare: every card renders once per theme, side by side", async ({ page }
     "lexilink",
     "fachwerk",
     "fachwerk-rund",
+    "bargsten",
   ]);
   await expect(panels).toHaveCount(BUILD_THEMES.length);
   for (const theme of BUILD_THEMES)

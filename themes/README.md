@@ -97,3 +97,4 @@ Publisher setting are the owner's.
 | --- | --- | --- | --- |
 | `lexilink` | `ledger` (B2 Ledger, default) | `estate` | `@hansenexus/tokens` (`data-theme="lexilink"`), until lexilink adopts `@hansenexus/theme-lexilink` |
 | `fachwerk` | `fachwerk` (direction B "Fachwerk", default): 2 px beams, square controls, no shadows, brace and hatch motifs, Bricolage Grotesque and IBM Plex Mono; skins `card.header`, `empty-state` | `school` | `@hansenexus/theme-fachwerk` |
+| `bargsten` | `bargsten` (the live look, default): deep teal action, cream page, Roboto and Dosis, 12 px radius, light only; recipes only (design#251) | `estate` | `@hansenexus/theme-bargsten` |

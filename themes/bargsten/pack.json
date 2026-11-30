@@ -1,0 +1,5 @@
+{
+  "app": "bargsten",
+  "default": "bargsten",
+  "description": "bargsten's brand on the hansenexus core. bargsten is the look Bargsten Hörakustik ships in production today (apps/bargsten/src/app/globals.css in hn-monorepo): deep teal for the one action, cream page, white cards, warm sand lines, Roboto with Dosis headings, a 12px radius. Light only; the site's design variants (A1, A2, A3, E) are a later topic."
+}

@@ -1,0 +1,56 @@
+{
+  "name": "@hansenexus/theme-bargsten",
+  "version": "0.1.0",
+  "description": "bargsten's theme pack for the hansenexus design system: the live Bargsten Hörakustik look (deep teal action, cream page, Roboto and Dosis, 12px radius) as recipe tokens, light only.",
+  "license": "MIT",
+  "keywords": [
+    "design-tokens",
+    "theme",
+    "react",
+    "tailwindcss",
+    "design-system"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hansenexus/design.git",
+    "directory": "themes/bargsten"
+  },
+  "bugs": "https://github.com/hansenexus/design/issues",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./theme.css": "./dist/theme.css"
+  },
+  "files": [
+    "dist/",
+    "pack.json",
+    "bargsten/",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun ../../scripts/theme-build.ts",
+    "prepublishOnly": "bun ../../scripts/theme-build.ts"
+  },
+  "peerDependencies": {
+    "@hansenexus/tokens": "^0.13.0",
+    "@hansenexus/ui": "^0.7.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@hansenexus/tokens": "workspace:*",
+    "@hansenexus/ui": "workspace:*",
+    "@types/react": "19.3.0",
+    "react": "19.3.0"
+  }
+}
