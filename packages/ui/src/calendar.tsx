@@ -120,8 +120,47 @@ export function isDayDisabled(date: Date, { min, max, isDateDisabled }: Bounds):
   return isDateDisabled?.(date) ?? false;
 }
 
+/** The parts `classNames` reaches; each also carries `data-slot="calendar-<part>"`. */
+export type CalendarPart =
+  | "root"
+  | "header"
+  | "nav"
+  | "title"
+  | "grid"
+  | "weekday"
+  | "week"
+  | "cell"
+  | "day";
+
+/** The first of `date`'s month. */
+export const monthStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
+
+/** The last day of `date`'s month. */
+const monthEnd = (date: Date) => new Date(date.getFullYear(), date.getMonth() + 1, 0);
+
+/** The months navigation may reach; either end open. */
+export type MonthBounds = { startMonth?: Date; endMonth?: Date };
+
+/** `month`'s first, moved into `startMonth`..`endMonth` when it lies outside. */
+export function clampMonth(month: Date, { startMonth, endMonth }: MonthBounds): Date {
+  const m = monthStart(month).getTime();
+  if (startMonth && m < monthStart(startMonth).getTime()) return monthStart(startMonth);
+  if (endMonth && m > monthStart(endMonth).getTime()) return monthStart(endMonth);
+  return new Date(m);
+}
+
+/** True when `day` lies in a month before `startMonth` or after `endMonth`. */
+export function isOutsideMonths(day: Date, { startMonth, endMonth }: MonthBounds): boolean {
+  const n = dayNumber(day);
+  return (
+    (!!startMonth && n < monthStart(startMonth).getTime()) ||
+    (!!endMonth && n > monthEnd(endMonth).getTime())
+  );
+}
+
 type CalendarBaseProps = Omit<ComponentProps<"div">, "onSelect" | "defaultValue"> &
-  Bounds & {
+  Bounds &
+  MonthBounds & {
     /** Copy language, month and weekday names. */
     locale?: StateLocale;
     /** Marked with aria-current="date"; defaults to now. Pass it for deterministic renders. */
@@ -133,6 +172,13 @@ type CalendarBaseProps = Omit<ComponentProps<"div">, "onSelect" | "defaultValue"
     onMonthChange?: (month: Date) => void;
     /** Focus the active day on mount (DatePicker does this when it opens). */
     autoFocus?: boolean;
+    /**
+     * Span the container: the grid takes the full width, each day button its column. The row
+     * height stays `--hn-calendar-cell` (default 2.25rem), set it on the Calendar or a parent.
+     */
+    fill?: boolean;
+    /** Classes added to a part, after the defaults (they add, they do not replace). */
+    classNames?: Partial<Record<CalendarPart, string>>;
   };
 
 export type CalendarSingleProps = CalendarBaseProps & {
@@ -149,14 +195,14 @@ export type CalendarRangeProps = CalendarBaseProps & {
 
 export type CalendarProps = CalendarSingleProps | CalendarRangeProps;
 
-const monthStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
-
 /**
  * A month grid for one day or a range, keyboard first: one Tab stop, the arrows, Home/End and
  * PageUp/PageDown move the focused day (across months), Enter or Space picks it. It is an ARIA
  * grid with the full date as each day's name, aria-selected on the picked days and
  * aria-current on today. Disabled days stay focusable (aria-disabled) so the arrows never trap.
- * Dates are local calendar days (midnight); times are dropped.
+ * Dates are local calendar days (midnight); times are dropped. Navigation stays within
+ * `startMonth`..`endMonth`, which default to the months of `min` and `max`: the
+ * previous/next buttons disable at the ends and the keys stop there.
  */
 export function Calendar(props: CalendarProps) {
   const {
@@ -173,16 +219,23 @@ export function Calendar(props: CalendarProps) {
     min,
     max,
     isDateDisabled,
+    startMonth = min,
+    endMonth = max,
+    fill = false,
+    classNames = {},
     className,
     ...rest
   } = props;
+  const months: MonthBounds = { startMonth, endMonth };
   const copy = STATE_COPY[locale].date;
   const today = startOfDay(todayProp ?? new Date());
   const range = mode === "range" ? (selected as DateRange | null | undefined) : undefined;
   const single = mode === "single" ? (selected as Date | null | undefined) : undefined;
   const anchor = single ?? range?.from ?? null;
 
-  const [ownMonth, setOwnMonth] = useState(() => monthStart(defaultMonth ?? anchor ?? today));
+  const [ownMonth, setOwnMonth] = useState(() =>
+    clampMonth(defaultMonth ?? anchor ?? today, months)
+  );
   const month = monthStart(monthProp ?? ownMonth);
   const [focusDay, setFocusDay] = useState(() =>
     anchor && anchor.getMonth() === month.getMonth() ? startOfDay(anchor) : null
@@ -204,7 +257,7 @@ export function Calendar(props: CalendarProps) {
         : month;
 
   const setMonth = (next: Date) => {
-    const m = monthStart(next);
+    const m = clampMonth(next, months);
     setOwnMonth(m);
     onMonthChange?.(m);
   };
@@ -226,8 +279,19 @@ export function Calendar(props: CalendarProps) {
   }, []);
 
   const bounds = { min, max, isDateDisabled };
+  const dayDisabled = (day: Date) => isDayDisabled(day, bounds) || isOutsideMonths(day, months);
+  // Keys stop at the first day of startMonth and the last of endMonth.
+  const clampDay = (day: Date) => {
+    if (startMonth && dayNumber(day) < monthStart(startMonth).getTime())
+      return monthStart(startMonth);
+    if (endMonth && dayNumber(day) > monthEnd(endMonth).getTime()) return monthEnd(endMonth);
+    return day;
+  };
+  const atStart = !!startMonth && month.getTime() <= monthStart(startMonth).getTime();
+  const atEnd = !!endMonth && month.getTime() >= monthStart(endMonth).getTime();
+
   const pick = (day: Date) => {
-    if (isDayDisabled(day, bounds)) return;
+    if (dayDisabled(day)) return;
     setFocusDay(day);
     if (!inView(day)) setMonth(day);
     if (mode === "range") (onSelect as CalendarRangeProps["onSelect"])?.(selectInRange(range, day));
@@ -235,21 +299,23 @@ export function Calendar(props: CalendarProps) {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
-    const target = calendarKeyTarget(active, event.key, {
+    const key = calendarKeyTarget(active, event.key, {
       weekStartsOn,
       shiftKey: event.shiftKey,
     });
-    if (!target) return;
+    if (!key) return;
     event.preventDefault();
+    const target = clampDay(key);
+    if (isSameDay(target, active)) return;
     moved.current = true;
     setFocusDay(target);
     if (range && !range.to) setPreview(target);
     if (!inView(target)) setMonth(target);
   };
 
-  const step = (months: number) => {
-    setFocusDay(addMonths(active, months));
-    setMonth(addMonths(month, months));
+  const step = (by: number) => {
+    setFocusDay(clampDay(addMonths(active, by)));
+    setMonth(addMonths(month, by));
   };
 
   const names = useMemo(() => {
@@ -271,20 +337,35 @@ export function Calendar(props: CalendarProps) {
   const [lo = Number.NaN, hi = Number.NaN] =
     range && rangeEnd ? [range.from, rangeEnd].map(dayNumber).sort((a, b) => a - b) : [];
 
-  const navButton =
-    "inline-flex size-8 min-h-hn-target cursor-pointer items-center justify-center rounded-hn-md text-hn-ink-body hover:bg-hn-surface-raised hover:text-hn-ink-primary " +
-    focusRing;
+  const navButton = cx(
+    "inline-flex size-8 min-h-hn-target cursor-pointer items-center justify-center rounded-hn-md text-hn-ink-body hover:bg-hn-surface-raised hover:text-hn-ink-primary",
+    "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-hn-ink-body",
+    focusRing,
+    classNames.nav
+  );
 
   return (
     <div
       data-mode={mode}
-      className={cx("inline-flex flex-col gap-2 p-3 font-hn-sans", className)}
+      data-slot="calendar"
+      data-fill={fill ? "" : undefined}
+      className={cx(
+        fill ? "flex w-full" : "inline-flex",
+        "flex-col gap-2 p-3 font-hn-sans",
+        classNames.root,
+        className
+      )}
       {...rest}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div
+        data-slot="calendar-header"
+        className={cx("flex items-center justify-between gap-2", classNames.header)}
+      >
         <button
           type="button"
+          data-slot="calendar-nav"
           aria-label={copy.previousMonth}
+          disabled={atStart}
           className={navButton}
           onClick={() => step(-1)}
         >
@@ -292,14 +373,17 @@ export function Calendar(props: CalendarProps) {
         </button>
         <div
           id={titleId}
+          data-slot="calendar-title"
           aria-live="polite"
-          className="text-sm font-semibold text-hn-ink-primary capitalize"
+          className={cx("text-sm font-semibold text-hn-ink-primary capitalize", classNames.title)}
         >
           {names.title.format(month)}
         </div>
         <button
           type="button"
+          data-slot="calendar-nav"
           aria-label={copy.nextMonth}
+          disabled={atEnd}
           className={navButton}
           onClick={() => step(1)}
         >
@@ -315,7 +399,8 @@ export function Calendar(props: CalendarProps) {
         aria-multiselectable={mode === "range" ? true : undefined}
         onKeyDown={onKeyDown}
         onMouseLeave={() => setPreview(null)}
-        className="border-collapse"
+        data-slot="calendar-grid"
+        className={cx("border-collapse", fill && "w-full table-fixed", classNames.grid)}
       >
         <thead>
           <tr>
@@ -324,7 +409,12 @@ export function Calendar(props: CalendarProps) {
                 key={d.getDay()}
                 scope="col"
                 abbr={names.long.format(d)}
-                className="h-8 w-9 p-0 text-center text-[11.5px] font-medium text-hn-ink-muted"
+                data-slot="calendar-weekday"
+                className={cx(
+                  "h-8 p-0 text-center text-[11.5px] font-medium text-hn-ink-muted",
+                  !fill && "w-[var(--hn-calendar-cell,2.25rem)]",
+                  classNames.weekday
+                )}
               >
                 {names.short.format(d)}
               </th>
@@ -333,11 +423,11 @@ export function Calendar(props: CalendarProps) {
         </thead>
         <tbody>
           {weeks.map((week) => (
-            <tr key={week[0]?.getTime()}>
+            <tr key={week[0]?.getTime()} data-slot="calendar-week" className={classNames.week}>
               {week.map((day) => {
                 const n = dayNumber(day);
                 const outside = !inView(day);
-                const disabled = isDayDisabled(day, bounds);
+                const disabled = dayDisabled(day);
                 const isStart = n === lo;
                 const isEnd = n === hi;
                 const between = n > lo && n < hi;
@@ -352,15 +442,18 @@ export function Calendar(props: CalendarProps) {
                     // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: APG date grid cell
                     role="gridcell"
                     aria-selected={range ? inRange && !!range.to : picked}
+                    data-slot="calendar-cell"
                     className={cx(
                       "p-0 text-center",
                       inRange && "bg-hn-surface-tint",
                       inRange && isStart && "rounded-l-hn-md",
-                      inRange && isEnd && "rounded-r-hn-md"
+                      inRange && isEnd && "rounded-r-hn-md",
+                      classNames.cell
                     )}
                   >
                     <button
                       type="button"
+                      data-slot="calendar-day"
                       tabIndex={isSameDay(day, active) ? 0 : -1}
                       aria-label={names.day.format(day)}
                       aria-current={isSameDay(day, today) ? "date" : undefined}
@@ -374,13 +467,15 @@ export function Calendar(props: CalendarProps) {
                       onClick={() => pick(day)}
                       onMouseEnter={() => (range && !range.to ? setPreview(day) : undefined)}
                       className={cx(
-                        "relative inline-flex h-9 min-h-hn-target w-9 cursor-pointer items-center justify-center rounded-hn-md text-[13px] text-hn-ink-body tabular-nums",
+                        "relative inline-flex h-[var(--hn-calendar-cell,2.25rem)] min-h-hn-target cursor-pointer items-center justify-center rounded-hn-md text-[13px] text-hn-ink-body tabular-nums",
+                        fill ? "w-full" : "w-[var(--hn-calendar-cell,2.25rem)]",
                         "hover:bg-hn-surface-raised hover:text-hn-ink-primary",
                         "data-outside:text-hn-ink-muted data-outside:opacity-60",
                         "data-today:font-semibold data-today:text-hn-ink-primary data-today:underline data-today:decoration-hn-action-text data-today:decoration-2 data-today:underline-offset-4",
                         "data-selected:bg-hn-action-primary data-selected:font-semibold data-selected:text-hn-action-primary-ink data-selected:no-underline data-selected:hover:bg-hn-action-primary-hover",
                         "aria-disabled:cursor-not-allowed aria-disabled:line-through aria-disabled:opacity-40 aria-disabled:hover:bg-transparent",
-                        focusRing
+                        focusRing,
+                        classNames.day
                       )}
                     >
                       {day.getDate()}

@@ -7,6 +7,7 @@
 import { EmptyIllustration } from "@hansenexus/illustrations/empty";
 import { type ReactNode, useState } from "react";
 import {
+  addMonths,
   Calendar,
   Combobox,
   type ComboboxOption,
@@ -259,6 +260,7 @@ const OPEN = { open: true, avoidCollisions: false } as const;
 export function Data() {
   const [single, setSingle] = useState<Date | null>(day(18));
   const [range, setRange] = useState<DateRange | null>({ from: day(21), to: day(25) });
+  const [booked, setBooked] = useState<Date | null>(day(22));
   return (
     <main className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-10 sm:px-10">
       <header className="flex flex-col gap-2">
@@ -307,6 +309,20 @@ export function Data() {
         <Spec title="Calendar: range (en)">
           <Card>
             <Calendar mode="range" today={TODAY} selected={range} onSelect={setRange} />
+          </Card>
+        </Spec>
+        <Spec title="Calendar: fill, 40/44 px rows, bounded to today .. +3 months (de)" wide>
+          <Card>
+            <Calendar
+              locale="de"
+              today={TODAY}
+              selected={booked}
+              onSelect={setBooked}
+              min={TODAY}
+              max={addMonths(TODAY, 3)}
+              fill
+              className="[--hn-calendar-cell:2.5rem] sm:[--hn-calendar-cell:2.75rem]"
+            />
           </Card>
         </Spec>
         <Spec title="DatePicker: empty, day, range, invalid, pending, disabled" wide>
