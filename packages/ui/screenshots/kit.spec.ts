@@ -104,7 +104,7 @@ for (const mode of MODES) {
   test(`data ${mode}`, async ({ page }, info) => {
     await page.goto(`/gallery/?scene=data&mode=${mode}&bare=1`);
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator('[role="grid"]')).toHaveCount(2);
+    await expect(page.locator('[role="grid"]')).toHaveCount(3);
     // After their 200 ms delay: the loading Combobox, the pending DatePicker and the pending
     // DataTable each show one Spinner.
     await expect(page.locator('svg[role="status"]')).toHaveCount(3);
