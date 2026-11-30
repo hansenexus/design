@@ -56,10 +56,13 @@ Button variants: `primary` (default), `accent` (a second brand action, `action.a
 theme pack sets; the core aliases primary), `secondary`, `outline` (secondary on the opaque card
 fill, for buttons over rows, media or tinted panels), `ghost` and `danger`. `aria-pressed` on
 `secondary`, `outline` or `ghost` shows the selected look (`action.selected*`), for an option
-button or a rating (design#253). Never pass colour utilities (`bg-*`, `text-*`, `border-*`) in
-`className`: it is appended without merging, so they race the variant on stylesheet order. Sizes: `xs` (24 px), `sm`
+button or a rating (design#253). `link` (design#252) is inline text in `action.text`, underlined
+on hover, with no fill, height, padding or minimum target, for a link inside copy; it keeps the
+focus ring and goes with `asChild` on the app's link (the size sets only its type and icon size).
+Never pass colour utilities (`bg-*`, `text-*`, `border-*`) in `className`: it is appended without
+merging, so they race the variant on stylesheet order. Sizes: `xs` (24 px), `sm`
 (32 px), `md` (36 px, default) and `lg` (48 px), plus the square `icon-xs`, `icon-sm`, `icon` and
-`icon-lg` for a single icon, which need an `aria-label`. No size goes below the density's minimum
+`icon-lg` for a single icon, which need an `aria-label`. No size (outside `link`) goes below the density's minimum
 target (`--hn-target`), so `xs` grows to 44 px under `data-density="touch"`. The pixel values are
 the defaults of the mask tokens (design#243): `size.control-*` for height, `size.control-pad-*` for
 inline padding, `text.control-*` for type, so a theme pack or `data-density` resizes them.
@@ -69,6 +72,7 @@ inline padding, `text.control-*` for type, so a theme pack or `data-density` res
 <Button variant="ghost" size="icon-xs" aria-label="Machine actions"><EllipsisIcon /></Button>
 <Button variant="accent" size="lg">Book a fitting</Button>
 <Button variant="outline" aria-pressed={age === "50–69"} onClick={() => setAge("50–69")}>50–69</Button>
+<Button variant="link" asChild><Link href="/termin/cancel"><XCircleIcon />Termin absagen</Link></Button>
 ```
 
 ### Small charts

@@ -24,6 +24,13 @@ export const Check = () => (
     <path d="M20 6 9 17l-5-5" />
   </Icon>
 );
+export const CircleX = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="10" />
+    <path d="m15 9-6 6" />
+    <path d="m9 9 6 6" />
+  </Icon>
+);
 export const Restart = () => (
   <Icon>
     <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />

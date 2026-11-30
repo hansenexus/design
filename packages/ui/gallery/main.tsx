@@ -121,7 +121,7 @@ import { Controls } from "./controls";
 import { Data } from "./data";
 import { DraftPack } from "./draft";
 import { DraftStyle } from "./editor";
-import { Bell, Check, Key, MapIcon, More, Restart, Server } from "./icons";
+import { Bell, Check, CircleX, Key, MapIcon, More, Restart, Server } from "./icons";
 import { Illustrations } from "./illustrations-scene";
 import { ItemPage, isItem } from "./item";
 import { Matrix } from "./matrix";
@@ -299,6 +299,15 @@ function Kit() {
             </Button>
           </div>
           <ButtonAccentAndSelected />
+          <p className="m-0 text-sm text-hn-ink-body" data-testid="button-link">
+            Keep this code safe: only with it can you cancel online.{" "}
+            <Button variant="link" size="sm" asChild>
+              <a href="#cancel">
+                <CircleX />
+                Cancel the appointment
+              </a>
+            </Button>
+          </p>
         </Spec>
         <Spec title="Switch">
           <div className="flex flex-col items-start gap-1">
