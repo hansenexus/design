@@ -52,8 +52,12 @@ import { Button, StatusBadge, Meter } from "@hansenexus/ui";
 
 `className` is appended, not merged: to change a look, prefer a variant or wrap the component.
 
-Button variants: `primary` (default), `secondary`, `outline` (secondary on the opaque card fill,
-for buttons over rows, media or tinted panels), `ghost` and `danger`. Sizes: `xs` (24 px), `sm`
+Button variants: `primary` (default), `accent` (a second brand action, `action.accent`, which a
+theme pack sets; the core aliases primary), `secondary`, `outline` (secondary on the opaque card
+fill, for buttons over rows, media or tinted panels), `ghost` and `danger`. `aria-pressed` on
+`secondary`, `outline` or `ghost` shows the selected look (`action.selected*`), for an option
+button or a rating (design#253). Never pass colour utilities (`bg-*`, `text-*`, `border-*`) in
+`className`: it is appended without merging, so they race the variant on stylesheet order. Sizes: `xs` (24 px), `sm`
 (32 px), `md` (36 px, default) and `lg` (48 px), plus the square `icon-xs`, `icon-sm`, `icon` and
 `icon-lg` for a single icon, which need an `aria-label`. No size goes below the density's minimum
 target (`--hn-target`), so `xs` grows to 44 px under `data-density="touch"`. The pixel values are
@@ -63,6 +67,8 @@ inline padding, `text.control-*` for type, so a theme pack or `data-density` res
 ```tsx
 <Button variant="outline" size="sm">Filter</Button>
 <Button variant="ghost" size="icon-xs" aria-label="Machine actions"><EllipsisIcon /></Button>
+<Button variant="accent" size="lg">Book a fitting</Button>
+<Button variant="outline" aria-pressed={age === "50–69"} onClick={() => setAge("50–69")}>50–69</Button>
 ```
 
 ### Small charts

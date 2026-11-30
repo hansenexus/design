@@ -44,6 +44,9 @@ export const RULES: Rule[] = [
   { kind: "text", fg: ["ink.primary", "action.text"], bg: ["surface.tint"] },
   { kind: "text", fg: ["action.primary-ink"], bg: ["action.primary", "action.primary-hover"] },
   { kind: "text", fg: ["action.danger-ink"], bg: ["action.danger"] },
+  // The second brand action and a selected option button (design#253): each ink on its fills.
+  { kind: "text", fg: ["action.accent-ink"], bg: ["action.accent", "action.accent-hover"] },
+  { kind: "text", fg: ["action.selected-ink"], bg: ["action.selected", "action.selected-hover"] },
   // The shell's main panel (design#152) carries every page's text.
   { kind: "text", fg: ["ink.primary", "ink.body", "ink.muted", "action.text"], bg: ["panel.main"] },
   // The shell's active nav cells (design#152): each ink on its own fill.
@@ -96,6 +99,12 @@ export const EXEMPT: Record<string, string> = {
   "action.primary": "a fill; its label carries the contrast (action.primary-ink on it)",
   "action.primary-hover": "a fill; its label carries the contrast (action.primary-ink on it)",
   "action.danger": "a fill; its label carries the contrast (action.danger-ink on it)",
+  "action.accent": "a fill; its label carries the contrast (action.accent-ink on it)",
+  "action.accent-hover": "a fill; its label carries the contrast (action.accent-ink on it)",
+  "action.selected": "a fill; its label carries the contrast (action.selected-ink on it)",
+  "action.selected-hover": "a fill; its label carries the contrast (action.selected-ink on it)",
+  "action.selected-line":
+    "the edge of a filled state; the fill and its ink carry the state, as action.primary",
   "nav.active": "a fill; its label carries the contrast (nav.active-ink on it)",
   "nav.tab": "a fill; its label carries the contrast (nav.tab-ink on it)",
   "panel.main": "a ground; the text rule above checks every ink on it",

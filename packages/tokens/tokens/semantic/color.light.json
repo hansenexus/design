@@ -44,7 +44,23 @@
     "text": { "$value": "{palette.lime.700}", "$description": "Lime as text on light" },
     "text-hover": { "$value": "{palette.lime.800}" },
     "danger": { "$value": "{palette.coral.700}", "$description": "Destructive fill (Scale to 2)" },
-    "danger-ink": { "$value": "{palette.warm.25}", "$description": "Text on the danger fill" }
+    "danger-ink": { "$value": "{palette.warm.25}", "$description": "Text on the danger fill" },
+    "accent": {
+      "$value": "{action.primary}",
+      "$description": "A second brand action fill (Button variant accent, design#253). The core aliases primary; a pack points it at its second colour"
+    },
+    "accent-hover": { "$value": "{action.primary-hover}" },
+    "accent-ink": { "$value": "{action.primary-ink}", "$description": "Text on the accent fill" },
+    "selected": {
+      "$value": "{surface.tint}",
+      "$description": "Fill of a selected option button (aria-pressed, design#253); the core matches Toggle's on state"
+    },
+    "selected-hover": { "$value": "{surface.tint}" },
+    "selected-ink": { "$value": "{ink.primary}", "$description": "Text on the selected fill" },
+    "selected-line": {
+      "$value": "{action.primary}",
+      "$description": "Edge of a selected option button"
+    }
   },
   "status": {
     "$type": "color",

@@ -60,7 +60,7 @@
     "radix-ui": "1.6.7"
   },
   "peerDependencies": {
-    "@hansenexus/tokens": "^0.13.0",
+    "@hansenexus/tokens": "^0.14.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^3.0.0"

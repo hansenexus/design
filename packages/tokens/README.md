@@ -238,6 +238,12 @@ the same colour names in every theme.
 - Status is never colour alone: ok dot, busy ring, warn triangle, crit diamond, off hollow circle,
   unknown dashed circle. `status.off` is a shape colour; its label uses `ink.muted`.
 - A destructive action is the flat `action.danger` fill with `action.danger-ink` on it.
+- `action.accent`, `-hover` and `-ink` are a second brand action (Button `variant="accent"`,
+  design#253). The core aliases them to `action.primary*`; a pack whose brand has a second CTA
+  colour sets them. `action.selected`, `-hover`, `-ink` and `-line` are the selected option button
+  (`aria-pressed` on secondary, outline or ghost); the core matches Toggle's on state
+  (`surface.tint`, `ink.primary`, an `action.primary` edge), a pack may make it a solid fill.
+  Contrast checks each ink on its fills.
 - `line.subtle` is decoration only; a control's boundary uses `line.strong`.
 - `rail.*` is for text, lines and status shapes on `surface.rail` only; the rail stays ink in
   both modes. On the rail, status shapes use `rail.status-ok`, `-busy`, `-warn` and `-crit`

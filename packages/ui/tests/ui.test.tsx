@@ -108,6 +108,54 @@ describe("markup", () => {
     expect(html).toContain("border-hn-line-strong");
   });
 
+  test("Button accent reads action.accent, not primary (design#253)", () => {
+    const html = renderToStaticMarkup(<ui.Button variant="accent">Termin buchen</ui.Button>);
+    expect(html).toContain('data-variant="accent"');
+    const cls = html.match(/class="([^"]*)"/)?.[1].split(" ") ?? [];
+    for (const c of [
+      "bg-hn-action-accent",
+      "text-hn-action-accent-ink",
+      "border-hn-action-accent",
+      "hover:bg-hn-action-accent-hover",
+    ])
+      expect(cls).toContain(c);
+    expect(cls.some((c) => c.includes("action-primary"))).toBe(false);
+    // An accent is a fill like primary: it has no selected look.
+    expect(cls.some((c) => c.startsWith("aria-pressed:"))).toBe(false);
+  });
+
+  test("Button selected state: aria-pressed on secondary, outline, ghost (design#253)", () => {
+    for (const variant of ["secondary", "outline", "ghost"] as const) {
+      const html = renderToStaticMarkup(
+        <ui.Button variant={variant} aria-pressed>
+          60–69
+        </ui.Button>
+      );
+      expect(html).toContain('aria-pressed="true"');
+      const cls = html.match(/class="([^"]*)"/)?.[1].split(" ") ?? [];
+      for (const c of [
+        "aria-pressed:bg-hn-action-selected",
+        "aria-pressed:text-hn-action-selected-ink",
+        "aria-pressed:border-hn-action-selected-line",
+        // hover on top of the state: more specific than the variant's own hover:bg-*.
+        "aria-pressed:hover:bg-hn-action-selected-hover",
+      ])
+        expect(cls).toContain(c);
+    }
+    // Unpressed renders the same classes (the state is the attribute, no re-render race).
+    const off = renderToStaticMarkup(
+      <ui.Button variant="outline" aria-pressed={false}>
+        50–59
+      </ui.Button>
+    );
+    expect(off).toContain('aria-pressed="false"');
+    expect(off).toContain("aria-pressed:bg-hn-action-selected");
+    for (const variant of ["primary", "danger"] as const) {
+      const html = renderToStaticMarkup(<ui.Button variant={variant}>Go</ui.Button>);
+      expect(html).not.toContain("aria-pressed:");
+    }
+  });
+
   test("atoms read the mask tokens (design#243): size, padding, type, per-family corner, frame", () => {
     const button = renderToStaticMarkup(<ui.Button>Go</ui.Button>);
     for (const c of [
