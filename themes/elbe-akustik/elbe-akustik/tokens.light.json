@@ -1,0 +1,122 @@
+{
+  "surface": {
+    "$type": "color",
+    "page": {
+      "$value": "{palette.elbe-akustik.paper}",
+      "$description": "--background: warm paper"
+    },
+    "band": {
+      "$value": "{palette.elbe-akustik.paper}",
+      "$description": "The ground beside the column: elbe-akustik has none, the page runs through"
+    },
+    "card": {
+      "$value": "{palette.elbe-akustik.white}",
+      "$description": "shadcn card: white, so a card reads as a raised plane on the paper"
+    },
+    "raised": {
+      "$value": "{palette.elbe-akustik.wash}",
+      "$description": "shadcn accent: hover on outline and ghost controls, a calendar day under the pointer"
+    },
+    "tint": {
+      "$value": "{palette.elbe-akustik.wash}",
+      "$description": "shadcn accent: a range of days, the tinted row"
+    }
+  },
+  "ink": {
+    "$type": "color",
+    "primary": {
+      "$value": "{palette.elbe-akustik.ink}"
+    },
+    "body": {
+      "$value": "{palette.elbe-akustik.ink}",
+      "$description": "One ink for headings and body"
+    },
+    "muted": {
+      "$value": "{palette.elbe-akustik.muted}"
+    }
+  },
+  "line": {
+    "$type": "color",
+    "subtle": {
+      "$value": "{palette.elbe-akustik.line}",
+      "$description": "Card frames and dividers, --border"
+    },
+    "strong": {
+      "$value": "{palette.elbe-akustik.line-deep}",
+      "$description": "Control outlines: --input deepened to 3:1 (see the palette)"
+    }
+  },
+  "action": {
+    "$type": "color",
+    "primary": {
+      "$value": "{palette.elbe-akustik.slate}",
+      "$description": "shadcn primary"
+    },
+    "primary-hover": {
+      "$value": "{palette.elbe-akustik.slate-press}"
+    },
+    "primary-ink": {
+      "$value": "{palette.elbe-akustik.paper-ink}",
+      "$description": "shadcn primary-foreground"
+    },
+    "text": {
+      "$value": "{palette.elbe-akustik.slate}",
+      "$description": "The link variant: text-primary"
+    },
+    "text-hover": {
+      "$value": "{palette.elbe-akustik.slate}",
+      "$description": "The live link only underlines on hover"
+    },
+    "danger": {
+      "$value": "{palette.elbe-akustik.red}",
+      "$description": "shadcn destructive"
+    },
+    "danger-ink": {
+      "$value": "{palette.elbe-akustik.white-ink}",
+      "$description": "White on destructive, 4.8:1"
+    },
+    "accent": {
+      "$value": "{palette.elbe-akustik.navy-strong}",
+      "$description": "--brand-strong: the call to action (bg-brand-strong text-white)"
+    },
+    "accent-hover": {
+      "$value": "{palette.elbe-akustik.navy-press}",
+      "$description": "bg-brand-strong/90"
+    },
+    "accent-ink": {
+      "$value": "{palette.elbe-akustik.white-ink}",
+      "$description": "14.7:1 on navy-strong"
+    },
+    "selected": {
+      "$value": "{palette.elbe-akustik.navy-strong}",
+      "$description": "The selected booking chip (funnel/chip.ts): bg-brand-strong text-white"
+    },
+    "selected-hover": {
+      "$value": "{palette.elbe-akustik.navy-strong}",
+      "$description": "The selected chip keeps its fill under the pointer"
+    },
+    "selected-ink": {
+      "$value": "{palette.elbe-akustik.white-ink}"
+    },
+    "selected-line": {
+      "$value": "{palette.elbe-akustik.navy-strong}",
+      "$description": "border-brand-strong"
+    }
+  },
+  "skeleton": {
+    "$type": "color",
+    "base": {
+      "$value": "{palette.elbe-akustik.skeleton}"
+    },
+    "highlight": {
+      "$value": "{palette.elbe-akustik.skeleton-shade}"
+    }
+  },
+  "focus": {
+    "ring": {
+      "$type": "color",
+      "$value": "{palette.elbe-akustik.ring}",
+      "$description": "--ring at full strength; the live ring is --ring at 50% (ring-ring/50), 1.6:1 on paper, and the ring needs 3:1"
+    }
+  }
+}

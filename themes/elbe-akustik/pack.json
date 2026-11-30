@@ -1,0 +1,5 @@
+{
+  "app": "elbe-akustik",
+  "default": "elbe-akustik",
+  "description": "elbe-akustik's brand on the hansenexus core. elbe-akustik is the look Elbe Akustik ships in production today (apps/elbe-akustik/src/app/globals.css in hn-monorepo): slate for the default action, the logo's navy for the call to action and the selected option, warm paper page, white cards, cool grey lines, Dosis throughout, a 10px radius. Light only: the app pins light mode, and its admin, intern and display surfaces share the same values. Design variants are a later topic."
+}

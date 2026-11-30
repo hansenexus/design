@@ -8,6 +8,7 @@
 // gallery build.
 import { DEFAULT_SET } from "@hansenexus/illustrations/sets";
 import { directions as bargsten } from "../../../themes/bargsten";
+import { directions as elbeAkustik } from "../../../themes/elbe-akustik";
 import { directions as fachwerk } from "../../../themes/fachwerk";
 import fachwerkPack from "../../../themes/fachwerk/pack.json";
 import { directions as lexilink } from "../../../themes/lexilink";
@@ -15,7 +16,12 @@ import lexilinkPack from "../../../themes/lexilink/pack.json";
 import type { ThemePackDefinition } from "../src";
 import { packOf } from "./themes";
 
-export const PACKS: readonly ThemePackDefinition[] = [...lexilink, ...fachwerk, ...bargsten];
+export const PACKS: readonly ThemePackDefinition[] = [
+  ...lexilink,
+  ...fachwerk,
+  ...bargsten,
+  ...elbeAkustik,
+];
 
 const NO_PACK: ThemePackDefinition = { id: "none" };
 
