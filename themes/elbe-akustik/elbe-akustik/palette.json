@@ -1,0 +1,84 @@
+{
+  "palette": {
+    "$type": "color",
+    "elbe-akustik": {
+      "$description": "Elbe Akustik's corporate identity as it ships today (hn-monorepo apps/elbe-akustik/src/app/globals.css, :root; oklch values converted to sRGB hex). Only this direction's tokens reference it.",
+      "slate": {
+        "$value": "#171b21",
+        "$description": "shadcn primary, oklch(0.22 0.014 264): the default button, the checkbox and radio fill. White text 17:1"
+      },
+      "slate-press": {
+        "$value": "#2e3237",
+        "$description": "Hover of the default action: bg-primary/90 on the paper page"
+      },
+      "paper-ink": {
+        "$value": "#fafafa",
+        "$description": "shadcn primary-foreground, oklch(0.985 0 0)"
+      },
+      "navy": {
+        "$value": "#233459",
+        "$description": "--brand: the logo wordmark's navy, accent text and icons. 12.3:1 on white"
+      },
+      "navy-strong": {
+        "$value": "#17274b",
+        "$description": "--brand-strong: solid fills behind white text, the call to action and the selected booking chip. 14.7:1"
+      },
+      "navy-press": {
+        "$value": "#2e3c5c",
+        "$description": "Hover of the call to action: bg-brand-strong/90 on the paper page. White text 11:1"
+      },
+      "navy-soft": {
+        "$value": "#e8f0ff",
+        "$description": "--brand-soft, oklch(0.955 0.025 264.28): pale navy wash for tinted panels"
+      },
+      "wash": {
+        "$value": "#eef3fb",
+        "$description": "shadcn accent, oklch(0.962 0.012 264): hover on outline and ghost controls, the calendar range"
+      },
+      "paper": {
+        "$value": "#fdfcfa",
+        "$description": "--background: warm paper, the page"
+      },
+      "white": {
+        "$value": "#ffffff",
+        "$description": "shadcn card and popover"
+      },
+      "white-ink": {
+        "$value": "#ffffff",
+        "$description": "Text on navy and on destructive"
+      },
+      "ink": {
+        "$value": "#1a1c23",
+        "$description": "--foreground"
+      },
+      "muted": {
+        "$value": "#4a5165",
+        "$description": "--muted-foreground, 7.7:1 on paper"
+      },
+      "line": {
+        "$value": "#dde0e8",
+        "$description": "--border and --input (#e4e6ec) a step deeper: dividers and card frames. #e4e6ec is 1.25:1 on white, the divider floor is 1.3:1"
+      },
+      "line-deep": {
+        "$value": "#858b98",
+        "$description": "Control outlines (input, checkbox, radio). globals.css frames them in --input (1.25:1); WCAG 1.4.11 needs 3:1, this is the lightest cool grey that holds it on every surface"
+      },
+      "skeleton": {
+        "$value": "#d3d8e1",
+        "$description": "The loading skeleton. Live it is bg-accent, which vanishes on paper (1.07:1); a placeholder needs 1.2:1 on every surface, the wash included"
+      },
+      "skeleton-shade": {
+        "$value": "#cbd1dc",
+        "$description": "Skeleton highlight, a step under skeleton"
+      },
+      "ring": {
+        "$value": "#6a85bd",
+        "$description": "--ring, oklch(0.62 0.09 264): the focus ring, 3.6:1 on paper"
+      },
+      "red": {
+        "$value": "#e7000b",
+        "$description": "--destructive, oklch(0.577 0.245 27.325). White text 4.8:1"
+      }
+    }
+  }
+}

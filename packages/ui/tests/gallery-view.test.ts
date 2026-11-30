@@ -84,10 +84,12 @@ describe("gallery view (#57)", () => {
       "fachwerk",
       "fachwerk-rund",
       "bargsten",
+      "elbe-akustik",
       "lexilink@live",
       "fachwerk@live",
       "fachwerk-rund@live",
       "bargsten@live",
+      "elbe-akustik@live",
     ]);
     for (const theme of ["lexilink", "fachwerk", "fachwerk@live"]) {
       const view = { ...DEFAULT_VIEW, theme };
@@ -179,7 +181,13 @@ describe("pack switcher and compare (design#149)", () => {
     expect(packOf("fachwerk")).toBe("fachwerk");
     expect(packOf("fachwerk@live")).toBe("fachwerk");
     expect(packOf("fachwerk-blueprint")).toBe("fachwerk");
-    expect(PACK_GROUPS.map((g) => g.pack)).toEqual(["core", "lexilink", "fachwerk", "bargsten"]);
+    expect(PACK_GROUPS.map((g) => g.pack)).toEqual([
+      "core",
+      "lexilink",
+      "fachwerk",
+      "bargsten",
+      "elbe-akustik",
+    ]);
     expect(PACK_GROUPS.find((g) => g.pack === "fachwerk")?.directions).toEqual([
       "fachwerk",
       "fachwerk-rund",
