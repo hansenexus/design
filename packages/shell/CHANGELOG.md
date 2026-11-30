@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.2
+
+Peer ranges only (design#255). No code change.
+
+- `@hansenexus/ui` peer widened from `^0.6.0 || ^0.7.0` to `^0.6.0 || ^0.7.0 || ^0.8.0`, so an app
+  can adopt ui 0.8.0 (Button accent variant and selected state, design#253) next to the shell.
+- `@hansenexus/tokens` peer widened from `>=0.9.0 <0.14.0` to `>=0.9.0 <0.15.0`. ui 0.8.0 needs
+  tokens `^0.14.0`; the shell builds and tests against tokens 0.14.0 in the workspace.
+
 ## 0.4.1
 
 Peer ranges only (design#247, fachwerk#359). No code change.

@@ -1,6 +1,6 @@
 {
   "name": "@hansenexus/theme-bargsten",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "bargsten's theme pack for the hansenexus design system: the live Bargsten Hörakustik look (deep teal action, cream page, Roboto and Dosis, 12px radius) as recipe tokens, light only.",
   "license": "MIT",
   "keywords": [
@@ -43,8 +43,8 @@
     "prepublishOnly": "bun ../../scripts/theme-build.ts"
   },
   "peerDependencies": {
-    "@hansenexus/tokens": "^0.13.0",
-    "@hansenexus/ui": "^0.7.0",
+    "@hansenexus/tokens": "^0.13.0 || ^0.14.0",
+    "@hansenexus/ui": "^0.7.0 || ^0.8.0",
     "react": "^19.0.0"
   },
   "devDependencies": {
