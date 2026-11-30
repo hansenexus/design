@@ -108,6 +108,21 @@
         "recharts",
       ],
     },
+    "themes/bargsten": {
+      "name": "@hansenexus/theme-bargsten",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@hansenexus/tokens": "workspace:*",
+        "@hansenexus/ui": "workspace:*",
+        "@types/react": "19.3.0",
+        "react": "19.3.0",
+      },
+      "peerDependencies": {
+        "@hansenexus/tokens": "^0.13.0",
+        "@hansenexus/ui": "^0.7.0",
+        "react": "^19.0.0",
+      },
+    },
     "themes/fachwerk": {
       "name": "@hansenexus/theme-fachwerk",
       "version": "0.2.0",
@@ -277,6 +292,8 @@
     "@hansenexus/shell": ["@hansenexus/shell@workspace:packages/shell"],
 
     "@hansenexus/state-check": ["@hansenexus/state-check@workspace:packages/state-check"],
+
+    "@hansenexus/theme-bargsten": ["@hansenexus/theme-bargsten@workspace:themes/bargsten"],
 
     "@hansenexus/theme-fachwerk": ["@hansenexus/theme-fachwerk@workspace:themes/fachwerk"],
 

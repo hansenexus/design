@@ -1,0 +1,67 @@
+{
+  "surface": {
+    "$type": "color",
+    "page": { "$value": "{palette.bargsten.cream}", "$description": "shadcn background: cream" },
+    "band": {
+      "$value": "{palette.bargsten.cream}",
+      "$description": "The ground beside the column: bargsten has none, the page runs through"
+    },
+    "card": { "$value": "{palette.bargsten.white}", "$description": "shadcn card: white" },
+    "raised": {
+      "$value": "{palette.bargsten.teal-wash}",
+      "$description": "Hover on outline and ghost controls, a raised card, a calendar day under the pointer"
+    },
+    "tint": {
+      "$value": "{palette.bargsten.teal-wash}",
+      "$description": "A range of days, the tinted row"
+    }
+  },
+  "ink": {
+    "$type": "color",
+    "primary": { "$value": "{palette.bargsten.ink}" },
+    "body": { "$value": "{palette.bargsten.ink}", "$description": "One ink for headings and body" },
+    "muted": { "$value": "{palette.bargsten.muted}" }
+  },
+  "line": {
+    "$type": "color",
+    "subtle": {
+      "$value": "{palette.bargsten.sand}",
+      "$description": "Card frames and dividers, --border-brand"
+    },
+    "strong": {
+      "$value": "{palette.bargsten.sand-deep}",
+      "$description": "Control outlines: sand deepened to 3:1 (see the palette)"
+    }
+  },
+  "action": {
+    "$type": "color",
+    "primary": { "$value": "{palette.bargsten.teal-deep}", "$description": "shadcn primary" },
+    "primary-hover": { "$value": "{palette.bargsten.teal-press}" },
+    "primary-ink": {
+      "$value": "{palette.bargsten.white}",
+      "$description": "shadcn primary-foreground, 5.3:1"
+    },
+    "text": {
+      "$value": "{palette.bargsten.teal-deep}",
+      "$description": "The link variant: text-primary"
+    },
+    "text-hover": { "$value": "{palette.bargsten.teal-ink}" },
+    "danger": { "$value": "{palette.bargsten.coral-ink}", "$description": "shadcn destructive" },
+    "danger-ink": {
+      "$value": "{palette.bargsten.white}",
+      "$description": "White on coral ink, 6:1"
+    }
+  },
+  "skeleton": {
+    "$type": "color",
+    "base": { "$value": "{palette.bargsten.sand}" },
+    "highlight": { "$value": "{palette.bargsten.sand-shade}" }
+  },
+  "focus": {
+    "ring": {
+      "$type": "color",
+      "$value": "{palette.bargsten.teal-deep}",
+      "$description": "bargsten's --ring is the brand teal at 50%, 2.4:1 on cream; the ring needs 3:1, so it is teal-deep, as the primary"
+    }
+  }
+}

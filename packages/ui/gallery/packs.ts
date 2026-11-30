@@ -7,6 +7,7 @@
 // by main.tsx from `virtual:live-packs`, so this module (and the tests that import it) needs no
 // gallery build.
 import { DEFAULT_SET } from "@hansenexus/illustrations/sets";
+import { directions as bargsten } from "../../../themes/bargsten";
 import { directions as fachwerk } from "../../../themes/fachwerk";
 import fachwerkPack from "../../../themes/fachwerk/pack.json";
 import { directions as lexilink } from "../../../themes/lexilink";
@@ -14,7 +15,7 @@ import lexilinkPack from "../../../themes/lexilink/pack.json";
 import type { ThemePackDefinition } from "../src";
 import { packOf } from "./themes";
 
-export const PACKS: readonly ThemePackDefinition[] = [...lexilink, ...fachwerk];
+export const PACKS: readonly ThemePackDefinition[] = [...lexilink, ...fachwerk, ...bargsten];
 
 const NO_PACK: ThemePackDefinition = { id: "none" };
 

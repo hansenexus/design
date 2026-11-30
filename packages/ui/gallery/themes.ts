@@ -7,7 +7,7 @@
 import { themes } from "@hansenexus/tokens";
 
 /** The theme packs under themes/, by app. */
-export const PACK_APPS: readonly string[] = ["lexilink", "fachwerk"];
+export const PACK_APPS: readonly string[] = ["lexilink", "fachwerk", "bargsten"];
 
 /**
  * Each pack's default motion set (design#221), the `motion` of its pack.json, by app; a pack
@@ -17,7 +17,7 @@ export const PACK_APPS: readonly string[] = ["lexilink", "fachwerk"];
 export const PACK_MOTION: Record<string, string> = {};
 
 /** The pack directions @hansenexus/tokens does not bundle, by data-theme. */
-export const PACK_THEMES: readonly string[] = ["fachwerk", "fachwerk-rund"];
+export const PACK_THEMES: readonly string[] = ["fachwerk", "fachwerk-rund", "bargsten"];
 
 /** The suffix of a pack direction's live copy: `fachwerk@live`. */
 export const LIVE = "@live";
