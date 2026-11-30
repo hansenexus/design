@@ -281,6 +281,28 @@ import { Combobox, DataTable, DatePicker, Field, Input } from "@hansenexus/ui";
   `min`/`max` or `isDateDisabled` stay focusable with `aria-disabled`, struck through. Weeks start
   on Monday (`weekStartsOn={0}` for Sunday). Values are local calendar days at midnight; pass
   `today` for renders that must not depend on the clock.
+- **Calendar bounds and size** (design#254). Navigation stays within `startMonth`..`endMonth`,
+  which default to the months of `min` and `max`: the previous/next buttons disable at the ends,
+  the keys stop on the first and last day, and days in months outside are disabled. `fill` spans
+  the container (full-width grid, each day button fills its column). The row height is the CSS
+  variable `--hn-calendar-cell` (default 2.25rem, the day's width too without `fill`); set it on
+  the Calendar or any parent, responsive classes work. Selected and today read the theme's
+  `action.primary` tokens, so a theme pack recolours them. `classNames` adds classes per part
+  (`root`, `header`, `nav`, `title`, `grid`, `weekday`, `week`, `cell`, `day`); they add to
+  the defaults rather than replace them, and each part also carries `data-slot="calendar-<part>"`
+  (the root is `calendar`). `monthStart`, `clampMonth` and `isOutsideMonths` are exported.
+
+  ```tsx
+  <Calendar
+    locale="de"
+    min={today}
+    max={addMonths(today, 3)}
+    fill
+    className="[--hn-calendar-cell:2.5rem] sm:[--hn-calendar-cell:2.75rem]"
+    selected={day}
+    onSelect={setDay}
+  />
+  ```
 - **DatePicker** reads like Select and opens the Calendar in a Popover; a single day closes it on
   pick, a range once both ends are set. `de` writes 14.09.2026 and 14.–18.09.2026, `en` is British
   English (14 Sept 2026). States: empty (placeholder), invalid (`aria-invalid` from Field), pending
