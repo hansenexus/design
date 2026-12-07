@@ -10,6 +10,12 @@
 # so re-running a release is green. Different contents: fail, because the version on npm
 # is not what this commit would publish and npm never lets it be replaced.
 #
+# Access: publishConfig.access from package.json (public when unset). A private package
+# (`restricted`) publishes without --provenance, because npm attests public packages only.
+# An @hansenexus/theme-* package must publish with the access scripts/theme-access.ts gives
+# its pack: restricted for every client pack (design#265), so a client pack never reaches
+# public npm even when its package.json says otherwise.
+#
 # Dry run: same handling as hansenexus/nextup's release.yml. A dry run against an unbumped
 # version always collides, because the registry is reached and answers honestly. That
 # answer proves the OIDC exchange authenticated, so a collision counts as success here.
@@ -28,10 +34,34 @@ esac
 name=$(node -p "require('./package.json').name")
 version=$(node -p "require('./package.json').version")
 spec="$name@$version"
+access=$(node -p "require('./package.json').publishConfig?.access ?? 'public'")
+case "$access" in
+  public | restricted) ;;
+  *)
+    echo "::error::$spec has publishConfig.access $access, expected public or restricted"
+    exit 1
+    ;;
+esac
+if [[ "$name" == @hansenexus/theme-* ]]; then
+  app="${name#@hansenexus/theme-}"
+  want=$(bun "$(dirname "$0")/theme-access.ts" "$app") || {
+    echo "::error::$spec failed the theme pack access check (scripts/theme-access.ts)"
+    exit 1
+  }
+  if [ "$access" != "$want" ]; then
+    echo "::error::$spec would publish with access $access, but theme pack $app must be $want"
+    exit 1
+  fi
+fi
+provenance=()
+if [ "$access" = public ]; then
+  provenance=(--provenance)
+fi
+echo "$spec publishes with access $access"
 tmp="${RUNNER_TEMP:-$(mktemp -d)}"
 
 if [ "$mode" = dry-run ]; then
-  if npm publish --access public --dry-run 2>&1 | tee "$tmp/publish.log"; then
+  if npm publish --access "$access" --dry-run 2>&1 | tee "$tmp/publish.log"; then
     echo "dry run clean: $spec is publishable"
     exit 0
   fi
@@ -47,7 +77,7 @@ fi
 # An unknown version prints nothing; an unknown package exits non-zero with E404.
 published=$(npm view "$spec" version 2>/dev/null || true)
 if [ -z "$published" ]; then
-  npm publish --access public --provenance
+  npm publish --access "$access" ${provenance[@]+"${provenance[@]}"}
   exit 0
 fi
 

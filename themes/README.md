@@ -90,8 +90,11 @@ import { ThemePack } from "@hansenexus/ui";
 
 A new pack: copy `themes/fachwerk/`'s `package.json`, `tsconfig.build.json` and `LICENSE`, name
 the package `@hansenexus/theme-<app>` (the build refuses any other name), add the app to
-`packages/ui/gallery/packs.ts`, and run `bun install`. Its first npm publish and its Trusted
-Publisher setting are the owner's.
+`packages/ui/gallery/packs.ts`, and run `bun install`. A client's pack is a private npm package:
+set `"publishConfig": { "access": "restricted" }` (fachwerk's says public, and
+`scripts/theme-access.ts` fails a client pack that keeps it). Only a hansenexus product's pack
+goes public, by adding its app to `PUBLIC_THEME_PACKS` there. Its first npm publish and its
+Trusted Publisher setting are the owner's, see the root README, Private theme packs.
 
 | Pack | Directions | Illustrations | Ships in |
 | --- | --- | --- | --- |
