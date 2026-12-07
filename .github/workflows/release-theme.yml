@@ -1,14 +1,22 @@
 name: release-theme
 
 # Publishes one app's theme pack, @hansenexus/theme-<app> from themes/<app>/ (design#143), to
-# npm with provenance over Trusted Publishing (OIDC, no NPM_TOKEN). One workflow for every
-# pack: the tag names the app. @hansenexus/tokens and @hansenexus/ui are peer dependencies and
-# ship on their own `tokens-v*` and `ui-v*` tags.
+# npm over Trusted Publishing (OIDC, no NPM_TOKEN). One workflow for every pack: the tag names
+# the app. @hansenexus/tokens and @hansenexus/ui are peer dependencies and ship on their own
+# `tokens-v*` and `ui-v*` tags.
+#
+# Access (design#265): client packs (bargsten, lexilink, elbe-akustik and every pack not in
+# scripts/theme-access.ts PUBLIC_THEME_PACKS) publish as private npm packages, `--access
+# restricted`, without provenance (npm attests public packages only). theme-fachwerk is a
+# hansenexus product and publishes public with provenance. The access comes from the pack's
+# publishConfig.access; scripts/theme-access.ts must agree with it, here and again inside
+# scripts/npm-publish.sh, so a client pack can never reach public npm.
 #
 # npm side, once per package (npmjs.com > @hansenexus/theme-<app> > Settings > Trusted
 # Publisher): Organization hansenexus, Repository design, Workflow release-theme.yml,
-# Allowed actions: npm publish. A package's very first publish needs the owner (npm creates
-# the package and its Trusted Publisher setting only after it exists).
+# Allowed actions: npm publish. Trusted Publishing cannot create a package: its very first
+# publish is the owner's by hand (`npm publish --access restricted` for a client pack), and
+# the Trusted Publisher setting exists only after that. Recipe: README.md, Private theme packs.
 #
 # Trigger: push a `theme-<app>-v<version>` tag, e.g. theme-fachwerk-v0.1.0. The workflow
 # refuses a tag whose app has no themes/<app>/package.json or whose version disagrees with
@@ -89,6 +97,17 @@ jobs:
             exit 1
           fi
           echo "dir=themes/$app" >> "$GITHUB_OUTPUT"
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+
+      # Client packs are private (design#265): fail before the build when the pack's
+      # publishConfig.access is not what scripts/theme-access.ts gives it.
+      - name: Access guard
+        env:
+          APP: ${{ steps.pack.outputs.app }}
+        run: |
+          set -euo pipefail
+          access=$(bun scripts/theme-access.ts "$APP")
+          echo "::notice::@hansenexus/theme-$APP publishes with access $access"
 
       # Root build: tokens and ui build before the packs (the skins and declarations import
       # them); contrast covers every pack direction; the tests hold the pack contract.

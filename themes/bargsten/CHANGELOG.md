@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2
+
+Private package (design#265). No code change.
+
+- Publishes as a private npm package under the `@hansenexus` scope
+  (`publishConfig.access: "restricted"`); installing it needs read access to the hansenexus
+  npm account. 0.1.1 was on public npm for a few hours on 2026-11-30 and is deleted; npm never
+  reuses a deleted version, so the first private release is 0.1.2.
+
 ## 0.1.1
 
 Peer ranges only (design#255). No code change.

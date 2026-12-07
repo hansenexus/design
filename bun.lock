@@ -110,7 +110,7 @@
     },
     "themes/bargsten": {
       "name": "@hansenexus/theme-bargsten",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "devDependencies": {
         "@hansenexus/tokens": "workspace:*",
         "@hansenexus/ui": "workspace:*",
@@ -125,7 +125,7 @@
     },
     "themes/elbe-akustik": {
       "name": "@hansenexus/theme-elbe-akustik",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "devDependencies": {
         "@hansenexus/tokens": "workspace:*",
         "@hansenexus/ui": "workspace:*",
@@ -155,7 +155,7 @@
     },
     "themes/lexilink": {
       "name": "@hansenexus/theme-lexilink",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "devDependencies": {
         "@hansenexus/tokens": "workspace:*",
         "@hansenexus/ui": "workspace:*",

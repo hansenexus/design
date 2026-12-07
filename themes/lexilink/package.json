@@ -1,6 +1,6 @@
 {
   "name": "@hansenexus/theme-lexilink",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "lexilink's theme pack for the hansenexus design system: B2 Ledger as recipe tokens (paper and ink, square corners, one orange block).",
   "license": "MIT",
   "keywords": [
@@ -35,7 +35,7 @@
     "LICENSE"
   ],
   "publishConfig": {
-    "access": "public"
+    "access": "restricted"
   },
   "scripts": {
     "build": "bun ../../scripts/theme-build.ts",
