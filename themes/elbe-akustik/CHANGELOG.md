@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+First release from CI (design#267). No code change.
+
+- Published by `.github/workflows/release-theme.yml` through npm trusted publishing (OIDC)
+  instead of by hand (private packs carry no provenance). The README says so.
+
 ## 0.1.1
 
 Private package (design#265). No code change.

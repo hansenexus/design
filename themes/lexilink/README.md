@@ -34,5 +34,6 @@ on a `theme-lexilink-v<version>` tag by `.github/workflows/release-theme.yml`.
 
 A private npm package (design#265): installing it needs read access to the hansenexus npm
 account, see [Private theme packs](https://github.com/hansenexus/design/blob/main/README.md#private-theme-packs).
+Releases publish from CI through npm trusted publishing (OIDC), never by hand.
 
 MIT.
