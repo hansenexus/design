@@ -1,6 +1,6 @@
 {
   "name": "@hansenexus/theme-elbe-akustik",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "elbe-akustik's theme pack for the hansenexus design system: the live Elbe Akustik look (slate action, navy accent and selected state, warm paper page, Dosis, 10px radius) as recipe tokens, light only.",
   "license": "MIT",
   "keywords": [
