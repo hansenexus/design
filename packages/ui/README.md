@@ -219,7 +219,7 @@ import { Button, Checkbox, Field, FormAlert, Input, RadioGroup, RadioGroupItem, 
 ### Layout
 
 ```tsx
-import { Alert, Avatar, Banner, Card, CardBody, CardHeader, CardSkeleton, CardTitle } from "@hansenexus/ui";
+import { Alert, Avatar, Banner, BetaBadge, BetaBanner, Card, CardBody, CardHeader, CardSkeleton, CardTitle } from "@hansenexus/ui";
 
 {machine === undefined ? (
   <CardSkeleton avatar lines={2} locale="de" />             {/* role=status, aria-busy */}
@@ -234,6 +234,8 @@ import { Alert, Avatar, Banner, Card, CardBody, CardHeader, CardSkeleton, CardTi
 <Alert tone="critical" title="Scale refused" action={<Button variant="secondary">View audit</Button>} />
 <Avatar name="Ada Lovelace" src={url} />                    {/* initials until the image loads */}
 <Avatar name="Ada Lovelace" loading />                      {/* circle skeleton */}
+<h2>Reports <BetaBadge /></h2>                              {/* role=img, aria-label "Beta" */}
+<BetaBanner locale="de" />                                  {/* role=status, "Beta-Funktion" */}
 ```
 
 - **Card** is the frame; `disabled` dims it and makes it `inert`, `pending` sets `aria-busy`
@@ -242,6 +244,10 @@ import { Alert, Avatar, Banner, Card, CardBody, CardHeader, CardSkeleton, CardTi
   visually hidden tone word, so none rests on colour. Critical is `role=alert`, the rest
   `role=status`. `dismissible` adds a close button (uncontrolled, or controlled with `open` and
   `onDismiss`). **Banner** is the square, full-width layout for the top of a page or region.
+- **BetaBadge** marks a feature in preview: a 20 px round wand on the warn tint (`Badge`
+  `tone="warning"`), one `role=img` named and titled by `label`. **BetaBanner** is a warning
+  Alert (`role=status`) with `title` and `description`; pass `layout="banner"` for the page-wide
+  rule. Default copy is `BETA_COPY.de|en` (`locale`, default `en`); every string has a prop.
 - **Avatar** is one `role=img` named by `name`; the image, the initials (`initials()`) or, with
   `loading`, a circle skeleton.
 - **Separator** is decorative unless `decorative={false}`; `tone="strong"` between groups.

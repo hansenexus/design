@@ -56,6 +56,7 @@ export const ITEM_SCENES: Record<string, Scene> = {
   "layout-copy": "layout",
   card: "layout",
   alert: "layout",
+  "beta-badge": "layout",
   avatar: "layout",
   separator: "layout",
   accordion: "layout",

@@ -27,6 +27,8 @@ import {
   AlertDialogTrigger,
   Avatar,
   Badge,
+  BetaBadge,
+  BetaBanner,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -653,6 +655,14 @@ export const DEMOS: Record<string, () => ReactNode> = {
     <Alert tone="warning" title="Disk at 88 %">
       pegel has room for about two days of logs.
     </Alert>
+  ),
+  "beta-badge": () => (
+    <div className="flex flex-col gap-3">
+      <span className="flex items-center gap-2 text-sm font-semibold text-hn-ink-primary">
+        Reports <BetaBadge />
+      </span>
+      <BetaBanner />
+    </div>
   ),
   avatar: () => (
     <div className="flex items-center gap-3">

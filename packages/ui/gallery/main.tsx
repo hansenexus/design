@@ -36,6 +36,8 @@ import {
   Avatar,
   Badge,
   Banner,
+  BetaBadge,
+  BetaBanner,
   BRAND_VARIANTS,
   type BrandVariant,
   Button,
@@ -999,7 +1001,8 @@ function Forms() {
 
 /**
  * The layout scene: Card (with CardSkeleton, disabled, pending, empty), Alert in every tone and
- * the Banner, Avatar (image, initials, loading), Separator and Accordion, German and English.
+ * the Banner, BetaBadge and BetaBanner, Avatar (image, initials, loading), Separator and
+ * Accordion, German and English.
  */
 function Layout() {
   return (
@@ -1115,6 +1118,22 @@ function Layout() {
               <Alert tone="critical" locale="de" title="Verbindung verloren" dismissible>
                 kran-02 meldet sich seit 5 Minuten nicht.
               </Alert>
+            </div>
+          </Spec>
+          <Spec title="BetaBadge and BetaBanner (en, de)" wide>
+            <div className="grid gap-3 lg:grid-cols-2">
+              <div className="flex flex-col gap-3">
+                <span className="flex items-center gap-2 text-sm font-semibold text-hn-ink-primary">
+                  Reports <BetaBadge />
+                </span>
+                <BetaBanner />
+              </div>
+              <div className="flex flex-col gap-3">
+                <span className="flex items-center gap-2 text-sm font-semibold text-hn-ink-primary">
+                  Lagerorte <BetaBadge locale="de" label="Vorschau" />
+                </span>
+                <BetaBanner locale="de" />
+              </div>
             </div>
           </Spec>
           <Spec title="Avatar: sizes, image, initials, loading">
