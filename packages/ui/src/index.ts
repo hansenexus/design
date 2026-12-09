@@ -1,4 +1,5 @@
 export * from "./accordion";
+export * from "./action-context-menu";
 export * from "./alert";
 export * from "./alert-dialog";
 export * from "./avatar";

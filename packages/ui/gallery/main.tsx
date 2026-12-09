@@ -114,6 +114,7 @@ import {
   TooltipTrigger,
   useDelayedVisibility,
 } from "../src";
+import { ActionContextMenuScene } from "./action-context-menu-scene";
 import { AlertDialogScene } from "./alert-dialog-scene";
 import { Charts } from "./charts";
 import { Workbench } from "./chrome";
@@ -1215,6 +1216,8 @@ function Scenes({ scene }: { scene: Scene }) {
       return <Kit />;
     case "alert-dialog":
       return <AlertDialogScene />;
+    case "action-context-menu":
+      return <ActionContextMenuScene />;
     case "dialog":
       return (
         <Stage>
