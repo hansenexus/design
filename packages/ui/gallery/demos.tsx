@@ -12,6 +12,7 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
+  ActionContextMenu,
   Alert,
   AlertDialog,
   AlertDialogAction,
@@ -394,6 +395,29 @@ export const DEMOS: Record<string, () => ReactNode> = {
         <ContextMenuItem variant="danger">Restart machine</ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
+  ),
+  "action-context-menu": () => (
+    <ActionContextMenu
+      actions={[
+        { id: "restart", label: "Restart", icon: Restart, handler: () => {} },
+        "separator",
+        {
+          id: "remove",
+          label: "Remove from cluster",
+          destructive: true,
+          handler: () => {},
+          confirm: {
+            title: "Remove kran-04?",
+            description: "kran-04 leaves the cluster; its pods move to kran-01.",
+            confirmLabel: "Remove kran-04",
+          },
+        },
+      ]}
+    >
+      <div className="flex h-20 items-center justify-center rounded-hn-lg border border-dashed border-hn-line-strong font-hn-mono text-sm text-hn-ink-body select-none">
+        kran-04 · right-click
+      </div>
+    </ActionContextMenu>
   ),
   "scroll-area": () => (
     <ScrollArea type="always" className="h-24 rounded-hn-md border border-hn-line-subtle">

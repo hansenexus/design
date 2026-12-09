@@ -73,6 +73,7 @@ export const ITEM_SCENES: Record<string, Scene> = {
   shell: "shell",
   stepper: "patterns",
   "context-menu": "controls",
+  "action-context-menu": "action-context-menu",
   "scroll-area": "controls",
   slider: "controls",
   toggle: "controls",

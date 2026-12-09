@@ -1082,6 +1082,24 @@
       ]
     },
     {
+      "name": "action-context-menu",
+      "type": "registry:ui",
+      "title": "ActionContextMenu",
+      "description": "A right-click menu built from a list of actions on ContextMenu: sub-menus, hidden and danger rows, shortcut hints, and an AlertDialog before any action that asks to be confirmed. useActionShortcuts binds the same list to keys.",
+      "meta": { "level": "organism" },
+      "registryDependencies": [
+        "@hansenexus/tokens",
+        "@hansenexus/context-menu",
+        "@hansenexus/alert-dialog"
+      ],
+      "files": [
+        {
+          "path": "src/action-context-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "ScrollArea",
