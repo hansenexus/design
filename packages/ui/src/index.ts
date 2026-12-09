@@ -3,6 +3,7 @@ export * from "./alert";
 export * from "./alert-dialog";
 export * from "./avatar";
 export * from "./badge";
+export * from "./beta-badge";
 export { MARK, WORDMARK } from "./brand-geometry";
 export * from "./breadcrumb";
 export * from "./button";

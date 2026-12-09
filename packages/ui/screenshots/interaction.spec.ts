@@ -149,8 +149,10 @@ test("scene tree: the filter keeps matching scenes and items, and says when noth
   const nav = page.getByRole("navigation", { name: "Gallery scenes" });
   const filter = page.getByLabel("Filter scenes and items");
   await filter.fill("badge");
-  await expect(nav.locator("[data-scene]")).toHaveCount(1);
+  // kit (badge, status-badge) and layout (beta-badge)
+  await expect(nav.locator("[data-scene]")).toHaveCount(2);
   await expect(nav.locator('[data-item="status-badge"]')).toBeVisible();
+  await expect(nav.locator('[data-item="beta-badge"]')).toBeVisible();
   await filter.fill("zzz");
   await expect(nav.locator("[data-scene]")).toHaveCount(0);
   await expect(nav).toContainText("Nothing matches");

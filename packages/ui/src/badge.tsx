@@ -1,11 +1,13 @@
 import type { ComponentProps } from "react";
 import { cx } from "./cx";
 
-export type BadgeTone = "neutral" | "accent";
+export type BadgeTone = "neutral" | "accent" | "warning";
 
 const TONE: Record<BadgeTone, string> = {
   neutral: "bg-hn-surface-raised text-hn-ink-body",
   accent: "bg-hn-surface-tint text-hn-action-text",
+  // A marker on the warn tint (BetaBadge). Health still belongs to StatusBadge.
+  warning: "bg-hn-status-warn/15 text-hn-status-warn",
 };
 
 export type BadgeProps = ComponentProps<"span"> & { tone?: BadgeTone };

@@ -747,6 +747,27 @@
       ]
     },
     {
+      "name": "beta-badge",
+      "type": "registry:ui",
+      "title": "BetaBadge",
+      "description": "A round wand marker and a warning notice for features in preview, on Badge and Alert.",
+      "meta": { "level": "molecule" },
+      "registryDependencies": [
+        "@hansenexus/tokens",
+        "@hansenexus/cx",
+        "@hansenexus/badge",
+        "@hansenexus/alert",
+        "@hansenexus/icons",
+        "@hansenexus/state-copy"
+      ],
+      "files": [
+        {
+          "path": "src/beta-badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
