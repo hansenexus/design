@@ -319,6 +319,29 @@ import { Combobox, DataTable, DatePicker, Field, Input } from "@hansenexus/ui";
     onSelect={setDay}
   />
   ```
+- **Calendar per day** (design#271). `dayProps(day, state)` returns `className`, `style`,
+  `title` and `data-*` attributes for one day button (classes after the defaults and
+  `classNames.day`; the Calendar's own `data-slot`, `data-selected`, … win on a clash).
+  `renderDay(day, state)` returns the button's content in place of the number; the full date
+  stays its name (`aria-label`) and the content becomes its description (`aria-describedby`), so
+  an `sr-only` status inside is read after the date; mark a visible number `aria-hidden`.
+  Returning `null` keeps the plain number. `state` is `{ selected, disabled, today, outside,
+  range? }`.
+- **Calendar mode="multiple"** (design#282). `selected` is a `Date[]` (or null), `onSelect`
+  gets the new array: a pick toggles the day (`toggleDay`), every picked day carries
+  `aria-selected`, the grid `aria-multiselectable`. Disabled days are not picked; keys as in
+  single mode.
+
+  ```tsx
+  <Calendar
+    mode="multiple"
+    selected={days}
+    onSelect={setDays}
+    min={today}
+    isDateDisabled={isBlocked}
+    dayProps={(d) => (isBlocked(d) ? { "data-blocked": "", className: "text-hn-status-crit" } : null)}
+  />
+  ```
 - **DatePicker** reads like Select and opens the Calendar in a Popover; a single day closes it on
   pick, a range once both ends are set. `de` writes 14.09.2026 and 14.–18.09.2026, `en` is British
   English (14 Sept 2026). States: empty (placeholder), invalid (`aria-invalid` from Field), pending

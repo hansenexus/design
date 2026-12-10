@@ -1,6 +1,8 @@
 import {
   type ComponentProps,
+  type CSSProperties,
   type KeyboardEvent,
+  type ReactNode,
   useEffect,
   useId,
   useMemo,
@@ -132,6 +134,38 @@ export type CalendarPart =
   | "cell"
   | "day";
 
+/**
+ * Toggles `date` in a set of days: removed when it is in, appended otherwise. The days come back
+ * at local midnight; the input is not changed.
+ */
+export function toggleDay(days: readonly Date[] | null | undefined, date: Date): Date[] {
+  const list = (days ?? []).map(startOfDay);
+  return list.some((d) => isSameDay(d, date))
+    ? list.filter((d) => !isSameDay(d, date))
+    : [...list, startOfDay(date)];
+}
+
+/** What a day is, as the per-day hooks (`renderDay`, `dayProps`) see it. */
+export type CalendarDayState = {
+  /** Picked: the single day, either end of a range, or one of the multiple days. */
+  selected: boolean;
+  /** Out of min/max, `isDateDisabled` or the months; the day stays focusable. */
+  disabled: boolean;
+  today: boolean;
+  /** Shown from the month before or after the one in view. */
+  outside: boolean;
+  /** The day's place in the shown range (range mode), else undefined. */
+  range?: "start" | "middle" | "end";
+};
+
+/** What `dayProps` may add to one day button: classes, inline style, a title, data attributes. */
+export type CalendarDayProps = {
+  className?: string;
+  style?: CSSProperties;
+  title?: string;
+  [data: `data-${string}`]: string | number | boolean | undefined;
+};
+
 /** The first of `date`'s month. */
 export const monthStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
 
@@ -179,6 +213,18 @@ type CalendarBaseProps = Omit<ComponentProps<"div">, "onSelect" | "defaultValue"
     fill?: boolean;
     /** Classes added to a part, after the defaults (they add, they do not replace). */
     classNames?: Partial<Record<CalendarPart, string>>;
+    /**
+     * The content of one day button, in place of the day number (design#271). The date stays the
+     * button's name (aria-label); the content becomes its description (aria-describedby), so an
+     * sr-only status inside is read after the date. Mark a visible number aria-hidden.
+     */
+    renderDay?: (day: Date, state: CalendarDayState) => ReactNode;
+    /**
+     * Classes, style, title and data attributes for one day button (design#271), merged onto it:
+     * classes after the defaults and `classNames.day`; data attributes under the Calendar's own
+     * (`data-slot`, `data-selected`, `data-today`, …), which win on a clash.
+     */
+    dayProps?: (day: Date, state: CalendarDayState) => CalendarDayProps | null | undefined;
   };
 
 export type CalendarSingleProps = CalendarBaseProps & {
@@ -193,11 +239,20 @@ export type CalendarRangeProps = CalendarBaseProps & {
   onSelect?: (range: DateRange) => void;
 };
 
-export type CalendarProps = CalendarSingleProps | CalendarRangeProps;
+/** Separate days, each pick toggles one (design#282). */
+export type CalendarMultipleProps = CalendarBaseProps & {
+  mode: "multiple";
+  selected?: readonly Date[] | null;
+  /** The new set after a pick: the old days in their order, the picked one added or removed. */
+  onSelect?: (days: Date[]) => void;
+};
+
+export type CalendarProps = CalendarSingleProps | CalendarRangeProps | CalendarMultipleProps;
 
 /**
- * A month grid for one day or a range, keyboard first: one Tab stop, the arrows, Home/End and
- * PageUp/PageDown move the focused day (across months), Enter or Space picks it. It is an ARIA
+ * A month grid for one day, a range or a set of days, keyboard first: one Tab stop, the arrows,
+ * Home/End and PageUp/PageDown move the focused day (across months), Enter or Space picks it (in
+ * multiple mode, toggles it). It is an ARIA
  * grid with the full date as each day's name, aria-selected on the picked days and
  * aria-current on today. Disabled days stay focusable (aria-disabled) so the arrows never trap.
  * Dates are local calendar days (midnight); times are dropped. Navigation stays within
@@ -223,6 +278,8 @@ export function Calendar(props: CalendarProps) {
     endMonth = max,
     fill = false,
     classNames = {},
+    renderDay,
+    dayProps,
     className,
     ...rest
   } = props;
@@ -231,7 +288,9 @@ export function Calendar(props: CalendarProps) {
   const today = startOfDay(todayProp ?? new Date());
   const range = mode === "range" ? (selected as DateRange | null | undefined) : undefined;
   const single = mode === "single" ? (selected as Date | null | undefined) : undefined;
-  const anchor = single ?? range?.from ?? null;
+  const multiple =
+    mode === "multiple" ? ((selected as readonly Date[] | null | undefined) ?? []) : undefined;
+  const anchor = single ?? range?.from ?? multiple?.[0] ?? null;
 
   const [ownMonth, setOwnMonth] = useState(() =>
     clampMonth(defaultMonth ?? anchor ?? today, months)
@@ -243,7 +302,8 @@ export function Calendar(props: CalendarProps) {
   const [preview, setPreview] = useState<Date | null>(null);
   const moved = useRef(false);
   const grid = useRef<HTMLTableElement>(null);
-  const titleId = `${useId()}-title`;
+  const baseId = useId();
+  const titleId = `${baseId}-title`;
 
   // The roving tab stop: the focused day while it is in view, else the selection, today or the 1st.
   const inView = (d: Date | null | undefined): d is Date =>
@@ -295,6 +355,8 @@ export function Calendar(props: CalendarProps) {
     setFocusDay(day);
     if (!inView(day)) setMonth(day);
     if (mode === "range") (onSelect as CalendarRangeProps["onSelect"])?.(selectInRange(range, day));
+    else if (mode === "multiple")
+      (onSelect as CalendarMultipleProps["onSelect"])?.(toggleDay(multiple, day));
     else (onSelect as CalendarSingleProps["onSelect"])?.(startOfDay(day));
   };
 
@@ -396,7 +458,7 @@ export function Calendar(props: CalendarProps) {
         // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the APG date grid
         role="grid"
         aria-labelledby={titleId}
-        aria-multiselectable={mode === "range" ? true : undefined}
+        aria-multiselectable={mode === "single" ? undefined : true}
         onKeyDown={onKeyDown}
         onMouseLeave={() => setPreview(null)}
         data-slot="calendar-grid"
@@ -433,8 +495,29 @@ export function Calendar(props: CalendarProps) {
                 const between = n > lo && n < hi;
                 const picked = range
                   ? (isSameDay(day, range.from) || isSameDay(day, range.to)) && !outside
-                  : isSameDay(day, single) && !outside;
+                  : multiple
+                    ? multiple.some((d) => isSameDay(d, day)) && !outside
+                    : isSameDay(day, single) && !outside;
                 const inRange = range ? (isStart || isEnd || between) && !outside : false;
+                const isToday = isSameDay(day, today);
+                const rangePart = inRange
+                  ? isStart
+                    ? "start"
+                    : isEnd
+                      ? "end"
+                      : "middle"
+                  : undefined;
+                const state: CalendarDayState = {
+                  selected: picked,
+                  disabled,
+                  today: isToday,
+                  outside,
+                  range: rangePart,
+                };
+                const content = renderDay?.(day, state);
+                const hasContent = content !== undefined && content !== null;
+                const descId = `${baseId}-${n}`;
+                const { className: extraClass, ...extra } = dayProps?.(day, state) ?? {};
                 return (
                   // biome-ignore lint/a11y/useFocusableInteractive: the day button inside takes focus
                   <td
@@ -452,18 +535,18 @@ export function Calendar(props: CalendarProps) {
                     )}
                   >
                     <button
+                      {...extra}
                       type="button"
                       data-slot="calendar-day"
                       tabIndex={isSameDay(day, active) ? 0 : -1}
                       aria-label={names.day.format(day)}
-                      aria-current={isSameDay(day, today) ? "date" : undefined}
+                      aria-describedby={hasContent ? descId : undefined}
+                      aria-current={isToday ? "date" : undefined}
                       aria-disabled={disabled || undefined}
                       data-outside={outside ? "" : undefined}
-                      data-today={isSameDay(day, today) ? "" : undefined}
+                      data-today={isToday ? "" : undefined}
                       data-selected={picked ? "" : undefined}
-                      data-range={
-                        inRange ? (isStart ? "start" : isEnd ? "end" : "middle") : undefined
-                      }
+                      data-range={rangePart}
                       onClick={() => pick(day)}
                       onMouseEnter={() => (range && !range.to ? setPreview(day) : undefined)}
                       className={cx(
@@ -475,10 +558,21 @@ export function Calendar(props: CalendarProps) {
                         "data-selected:bg-hn-action-primary data-selected:font-semibold data-selected:text-hn-action-primary-ink data-selected:no-underline data-selected:hover:bg-hn-action-primary-hover",
                         "aria-disabled:cursor-not-allowed aria-disabled:line-through aria-disabled:opacity-40 aria-disabled:hover:bg-transparent",
                         focusRing,
-                        classNames.day
+                        classNames.day,
+                        extraClass
                       )}
                     >
-                      {day.getDate()}
+                      {hasContent ? (
+                        <span
+                          id={descId}
+                          data-slot="calendar-day-content"
+                          className="flex size-full flex-col items-center justify-center"
+                        >
+                          {content}
+                        </span>
+                      ) : (
+                        day.getDate()
+                      )}
                     </button>
                   </td>
                 );
