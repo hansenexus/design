@@ -768,6 +768,21 @@
       ]
     },
     {
+      "name": "chat-markdown",
+      "type": "registry:ui",
+      "title": "ChatMarkdown",
+      "description": "A chat message's Markdown (react-markdown with remark-gfm) in the bubble's own text colour: tight rhythm, small headings, lists with markers, links in a new tab, raw HTML as text. In the package it is its own entry, @hansenexus/ui/markdown.",
+      "meta": { "level": "atom" },
+      "dependencies": ["react-markdown", "remark-gfm"],
+      "registryDependencies": ["@hansenexus/tokens", "@hansenexus/cx"],
+      "files": [
+        {
+          "path": "src/chat-markdown.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",

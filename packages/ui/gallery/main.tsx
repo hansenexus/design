@@ -119,6 +119,7 @@ import {
 import { ActionContextMenuScene } from "./action-context-menu-scene";
 import { AlertDialogScene } from "./alert-dialog-scene";
 import { Charts } from "./charts";
+import { ChatMarkdownScene } from "./chat-markdown-scene";
 import { Workbench } from "./chrome";
 import { Controls } from "./controls";
 import { Data } from "./data";
@@ -1211,6 +1212,8 @@ function Scenes({ scene }: { scene: Scene }) {
       return <Data />;
     case "charts":
       return <Charts />;
+    case "chat-markdown":
+      return <ChatMarkdownScene />;
     case "overlays":
       return <Overlays />;
     case "navigation":

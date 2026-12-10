@@ -33,6 +33,10 @@
       "types": "./dist/chart/index.d.ts",
       "import": "./dist/chart/index.js"
     },
+    "./markdown": {
+      "types": "./dist/markdown/index.d.ts",
+      "import": "./dist/markdown/index.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./registry/*": "./dist/r/*"
   },
@@ -64,10 +68,18 @@
     "@hansenexus/tokens": "^0.14.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "recharts": "^3.0.0"
+    "react-markdown": "^10.0.0",
+    "recharts": "^3.0.0",
+    "remark-gfm": "^4.0.0"
   },
   "peerDependenciesMeta": {
+    "react-markdown": {
+      "optional": true
+    },
     "recharts": {
+      "optional": true
+    },
+    "remark-gfm": {
       "optional": true
     }
   },
@@ -91,7 +103,9 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-is": "19.3.0",
+    "react-markdown": "10.1.0",
     "recharts": "3.10.1",
+    "remark-gfm": "4.0.1",
     "shadcn": "4.21.0",
     "tailwind-merge": "3.7.0",
     "tailwindcss": "4.3.3",

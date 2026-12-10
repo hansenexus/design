@@ -66,6 +66,7 @@ export const ITEM_SCENES: Record<string, Scene> = {
   combobox: "data",
   "data-table": "data",
   chart: "charts",
+  "chat-markdown": "chat-markdown",
   sheet: "overlays",
   breadcrumb: "navigation",
   pagination: "navigation",
