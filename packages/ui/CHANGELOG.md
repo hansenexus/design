@@ -3,6 +3,63 @@
 Earlier versions (0.1.0 to 0.8.0) have no entry here; their notes are the GitHub releases of the
 `ui-v*` tags and the merged PRs.
 
+## 0.10.0
+
+Needs `@hansenexus/tokens` `^0.14.0`, as 0.9.0 did. No new runtime dependency: `dependencies` is
+still only `radix-ui`. ChatMarkdown adds two optional peers, see below.
+
+### Added
+
+- `ActionContextMenu` styling hooks (design#281). `classNames?: ActionContextMenuClassNames` takes
+  one class string per part (`content`, `subContent`, `item`, `subTrigger`, `icon`, `shortcut`,
+  `separator`, `confirm`, `confirmHeader`, `confirmTitle`, `confirmDescription`, `confirmFooter`,
+  `confirmCancel`, `confirmAction`), added after the kit classes; `ActionConfirmDialog` takes the
+  same `classNames` and uses the `confirm*` parts. Every part except `icon` carries a stable
+  `data-slot`, exported as `ACTION_CONTEXT_MENU_SLOTS` (`action-context-menu`,
+  `action-context-menu-sub`, `action-context-menu-item`, …, `action-context-menu-confirm-action`).
+  `subSideOffset` / `subAlignOffset` pass through to the sub-menu (defaults stay 4 / -5). Left
+  out, the markup and classes are as in 0.9.0. Apps that styled the menu through global CSS (for
+  example a bridge stylesheet matching `[role="menu"]:not([data-slot])`) can move those rules to
+  `classNames` or to CSS keyed on the new `data-slot` values; `cx` does not merge Tailwind
+  classes, so a passed utility that competes with a kit one needs the `!` suffix (`w-64!`).
+  Registry item `action-context-menu` now also lists `@hansenexus/cx`.
+- `ChatMarkdown` (design#272), on its own entry `@hansenexus/ui/markdown` (with
+  `ChatMarkdownProps`, `chatMarkdownClass`, `chatLinkFocusRing`): a chat message's Markdown on
+  react-markdown with remark-gfm, in the bubble's own text colour (`text-inherit`, no `.prose`),
+  tight rhythm, links in a new tab with `rel="noopener noreferrer"`, raw HTML kept as text, and a
+  link focus ring in `currentColor`. Same props as the `@hn-monorepo/ui` original
+  (`children: string`, `className?`), so an app swaps the import to
+  `import { ChatMarkdown } from "@hansenexus/ui/markdown"`. Like `@hansenexus/ui/chart`, the entry
+  needs two **optional peers** the app installs itself: `react-markdown` `^10` and `remark-gfm`
+  `^4`. The core entry never imports them (the build checks), so apps without chat add nothing.
+  Registry item `chat-markdown` (dependencies `react-markdown`, `remark-gfm`).
+- `Avatar` custom fallback (design#273). `fallback?: ReactNode` replaces the initials (an icon, a
+  count); `fallbackClassName?: string` lands on the fallback layer and, when given, replaces the
+  default ink `text-hn-ink-body`, so set the resting text colour there too. `size` also takes a
+  number, a px diameter for a one-off circle (`size={36}`); the initials step is the nearest
+  token at or below. The root stays the one `role="img"` named by `name`. Existing call sites
+  render the same markup.
+- `Calendar` per-day hooks (design#271). `dayProps?: (day, state) => CalendarDayProps | null`
+  merges `className`, `style`, `title` and `data-*` onto a day button, after the defaults and
+  `classNames.day` (the Calendar's own `data-*` win on a clash). `renderDay?: (day, state) =>
+  ReactNode` replaces the day number; the full date stays the button's name and the content
+  becomes its description (`aria-describedby`), so an `sr-only` text is read after the date.
+  `state` is `CalendarDayState` (`selected`, `disabled`, `today`, `outside`,
+  `range?: "start" | "middle" | "end"`). This replaces a react-day-picker custom `DayButton`:
+  per-day data and tile classes go in `dayProps`, the content in `renderDay`.
+- `Calendar` `mode="multiple"` (design#282): `selected?: readonly Date[] | null`,
+  `onSelect?: (days: Date[]) => void` (always an array). A pick toggles the day (new export
+  `toggleDay`), disabled days are not picked, the grid is `aria-multiselectable`, and the keyboard
+  is the single-mode model (one tab stop, Enter/Space toggles). New types `CalendarMultipleProps`,
+  `CalendarDayState`, `CalendarDayProps`.
+
+### Changed
+
+- `ActionContextMenu`'s menu, sub-menu, rows, sub-trigger, shortcut, separator and every part of
+  the confirm dialog (Cancel and Confirm included) now carry a `data-slot` (design#281). Global CSS
+  that singled them out with `:not([data-slot])` stops matching on upgrade; move it to the hooks
+  above in the same change that bumps `@hansenexus/ui`.
+
 ## 0.9.0
 
 Needs `@hansenexus/tokens` `^0.14.0`, as 0.8.0 did.
