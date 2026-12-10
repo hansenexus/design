@@ -7,7 +7,6 @@
 // Names are an invented estate: no real hostnames, IPs or people in a public repo.
 import { useState } from "react";
 import {
-  ACTION_FOCUS_STYLE,
   ActionConfirmDialog,
   ActionContextMenu,
   type ActionEntry,
@@ -82,7 +81,7 @@ function LiveActionMenu() {
           data-testid="action-target"
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          className={`flex h-28 w-full cursor-default items-center justify-center rounded-hn-lg border border-dashed border-hn-line-strong bg-hn-surface-card font-hn-mono text-sm text-hn-ink-body select-none ${focusRing} ${ACTION_FOCUS_STYLE}`}
+          className={`flex h-28 w-full cursor-default items-center justify-center rounded-hn-lg border border-dashed border-hn-line-strong bg-hn-surface-card font-hn-mono text-sm text-hn-ink-body select-none ${focusRing}`}
         >
           kran-04 · right-click, long-press or Shift+F10
         </button>

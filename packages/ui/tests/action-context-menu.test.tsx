@@ -7,7 +7,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { ITEM_SCENES } from "../gallery/levels";
 import { loadRegistry } from "../scripts/registry";
 import {
-  ACTION_FOCUS_STYLE,
   ActionContextMenu,
   type ActionEntry,
   type ActionGroup,
@@ -254,7 +253,7 @@ describe("ActionContextMenu", () => {
       await select(row("x"));
       for (const name of ["Cancel", "Confirm"]) {
         const b = button(name);
-        expect(b?.className).toContain(ACTION_FOCUS_STYLE);
+        expect(b?.className).toContain("focus-visible:outline-solid");
         expect(b?.className).toContain("focus-visible:outline-hn-focus-ring");
       }
       expect(document.activeElement?.textContent).toBe("Cancel");

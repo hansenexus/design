@@ -91,13 +91,6 @@ export type ActionContextMenuProps = {
   modal?: boolean;
 };
 
-/**
- * Draws the focus outline of the confirm buttons. Under Tailwind 4 the kit's focusRing pairs
- * outline-none with outline-2, which leaves outline-style at none (design#274); setting the style
- * on focus-visible draws the ring whether or not that fix has landed.
- */
-export const ACTION_FOCUS_STYLE = "focus-visible:outline-solid";
-
 /** Runs a handler and drops its promise; a rejection is the handler's to report. */
 function run(item: ActionItem) {
   void item.handler();
@@ -180,11 +173,8 @@ export function ActionConfirmDialog({ item, onCancel }: ActionConfirmDialogProps
           <AlertDialogDescription>{confirm?.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className={ACTION_FOCUS_STYLE}>
-            {confirm?.cancelLabel ?? "Cancel"}
-          </AlertDialogCancel>
+          <AlertDialogCancel>{confirm?.cancelLabel ?? "Cancel"}</AlertDialogCancel>
           <AlertDialogAction
-            className={ACTION_FOCUS_STYLE}
             onClick={() => {
               if (item) run(item);
             }}
