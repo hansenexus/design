@@ -907,3 +907,32 @@ test.describe("page patterns (design#240)", () => {
     await expect(word).toHaveValue("");
   });
 });
+
+test("focus ring: keyboard focus on Button, Input and Checkbox draws a solid outline (design#274)", async ({
+  page,
+}) => {
+  await page.goto("/gallery/?scene=forms&bare=1");
+  const main = page.locator("main");
+  const targets = [
+    main.getByRole("button", { name: "Add machine" }).first(),
+    main.getByRole("textbox", { name: "Machine name" }).first(),
+    main.getByRole("checkbox", { name: "Page on-call when it goes offline" }).first(),
+  ];
+  for (const target of targets) {
+    // Land on the control with Tab, so :focus-visible matches as it does for a keyboard user.
+    await target.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(target).toBeFocused();
+    const ring = await target.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        visible: el.matches(":focus-visible"),
+        style: s.outlineStyle,
+        width: s.outlineWidth,
+        offset: s.outlineOffset,
+      };
+    });
+    expect(ring).toEqual({ visible: true, style: "solid", width: "2px", offset: "2px" });
+  }
+});
