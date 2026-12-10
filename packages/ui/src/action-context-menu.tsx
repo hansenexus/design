@@ -4,6 +4,10 @@
 // import. An item with `children` opens a sub-menu, `hidden` items are skipped, `destructive`
 // items take the danger row, and an item with `confirm` asks in an AlertDialog before its handler
 // runs. `shortcut.display` shows the hint; useActionShortcuts binds the keys.
+// Styling hooks (design#281): `classNames` reaches the menu, the sub-menus, the rows and the
+// confirm dialog, and each of those parts carries a stable `data-slot` (ACTION_CONTEXT_MENU_SLOTS),
+// so an app keys its CSS on the kit's names rather than on Radix internals. `subSideOffset` and
+// `subAlignOffset` place the sub-menu. Left out, the kit look is unchanged.
 import {
   type ComponentType,
   type ReactNode,
@@ -33,6 +37,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "./context-menu";
+import { cx } from "./cx";
 
 /** An icon component: a lucide icon fits, as does any component that takes a className. */
 export type ActionIcon = ComponentType<{ className?: string }>;
@@ -78,6 +83,57 @@ export type ActionGroup = ActionItem[];
 /** A menu entry: an action, or a separator line. */
 export type ActionEntry = ActionItem | "separator";
 
+/**
+ * The parts `classNames` reaches. Every part but `icon` also carries
+ * `data-slot={ACTION_CONTEXT_MENU_SLOTS[part]}`; the icon is the caller's component, which
+ * receives only the class.
+ */
+export type ActionContextMenuPart =
+  /** The menu surface at the pointer. */
+  | "content"
+  /** Every sub-menu surface. */
+  | "subContent"
+  /** Every action row, the rows of sub-menus included. */
+  | "item"
+  /** The row that opens a sub-menu. */
+  | "subTrigger"
+  /** The icon of a row or a sub-menu trigger. */
+  | "icon"
+  /** The shortcut hint at the right of a row. */
+  | "shortcut"
+  | "separator"
+  /** The confirm dialog's sheet (AlertDialogContent). */
+  | "confirm"
+  /** Mark, title and description; the mark is its `[data-mark]` child. */
+  | "confirmHeader"
+  | "confirmTitle"
+  | "confirmDescription"
+  | "confirmFooter"
+  | "confirmCancel"
+  | "confirmAction";
+
+/** Class names per part, appended after the kit's own classes. */
+export type ActionContextMenuClassNames = Partial<Record<ActionContextMenuPart, string>>;
+
+/** The stable `data-slot` value of each part; `icon` has none. */
+export const ACTION_CONTEXT_MENU_SLOTS = {
+  content: "action-context-menu",
+  subContent: "action-context-menu-sub",
+  item: "action-context-menu-item",
+  subTrigger: "action-context-menu-sub-trigger",
+  shortcut: "action-context-menu-shortcut",
+  separator: "action-context-menu-separator",
+  confirm: "action-context-menu-confirm",
+  confirmHeader: "action-context-menu-confirm-header",
+  confirmTitle: "action-context-menu-confirm-title",
+  confirmDescription: "action-context-menu-confirm-description",
+  confirmFooter: "action-context-menu-confirm-footer",
+  confirmCancel: "action-context-menu-confirm-cancel",
+  confirmAction: "action-context-menu-confirm-action",
+} as const satisfies Record<Exclude<ActionContextMenuPart, "icon">, string>;
+
+const SLOT = ACTION_CONTEXT_MENU_SLOTS;
+
 export type ActionContextMenuProps = {
   actions: ActionEntry[];
   /** The target; it is rendered as the trigger (asChild), so pass one element. */
@@ -89,25 +145,47 @@ export type ActionContextMenuProps = {
    * a forced scrollbar.
    */
   modal?: boolean;
+  /** Extra classes per part; see ActionContextMenuPart. */
+  classNames?: ActionContextMenuClassNames;
+  /** The sub-menu's distance from its parent menu, in px. Defaults to 4. */
+  subSideOffset?: number;
+  /** The sub-menu's shift along its trigger, in px; negative moves it up. Defaults to -5. */
+  subAlignOffset?: number;
 };
+
+type MenuStyling = Pick<ActionContextMenuProps, "classNames" | "subSideOffset" | "subAlignOffset">;
 
 /** Runs a handler and drops its promise; a rejection is the handler's to report. */
 function run(item: ActionItem) {
   void item.handler();
 }
 
-function ActionRow({ item, onPick }: { item: ActionItem; onPick: (item: ActionItem) => void }) {
+function ActionRow({
+  item,
+  onPick,
+  classNames,
+}: {
+  item: ActionItem;
+  onPick: (item: ActionItem) => void;
+  classNames?: ActionContextMenuClassNames;
+}) {
   const Icon = item.icon;
   return (
     <ContextMenuItem
+      data-slot={SLOT.item}
       data-action={item.id}
       disabled={item.disabled}
       variant={item.destructive ? "danger" : "default"}
+      className={classNames?.item}
       onSelect={() => onPick(item)}
     >
-      {Icon ? <Icon className="shrink-0" /> : null}
+      {Icon ? <Icon className={cx("shrink-0", classNames?.icon)} /> : null}
       {item.label}
-      {item.shortcut ? <ContextMenuShortcut>{item.shortcut.display}</ContextMenuShortcut> : null}
+      {item.shortcut ? (
+        <ContextMenuShortcut data-slot={SLOT.shortcut} className={classNames?.shortcut}>
+          {item.shortcut.display}
+        </ContextMenuShortcut>
+      ) : null}
     </ContextMenuItem>
   );
 }
@@ -115,7 +193,10 @@ function ActionRow({ item, onPick }: { item: ActionItem; onPick: (item: ActionIt
 function ActionMenuItems({
   actions,
   onPick,
-}: {
+  classNames,
+  subSideOffset,
+  subAlignOffset,
+}: MenuStyling & {
   actions: ActionEntry[];
   onPick: (item: ActionItem) => void;
 }) {
@@ -125,28 +206,49 @@ function ActionMenuItems({
         if (item === "separator") {
           const prev = actions[idx - 1];
           const key = prev && prev !== "separator" ? `sep-${prev.id}` : `sep-${idx}`;
-          return <ContextMenuSeparator key={key} />;
+          return (
+            <ContextMenuSeparator
+              key={key}
+              data-slot={SLOT.separator}
+              className={classNames?.separator}
+            />
+          );
         }
         if (item.hidden) return null;
         if (item.children && item.children.length > 0) {
           const Icon = item.icon;
           return (
             <ContextMenuSub key={item.id}>
-              <ContextMenuSubTrigger data-action={item.id} disabled={item.disabled}>
-                {Icon ? <Icon className="shrink-0" /> : null}
+              <ContextMenuSubTrigger
+                data-slot={SLOT.subTrigger}
+                data-action={item.id}
+                disabled={item.disabled}
+                className={classNames?.subTrigger}
+              >
+                {Icon ? <Icon className={cx("shrink-0", classNames?.icon)} /> : null}
                 {item.label}
               </ContextMenuSubTrigger>
-              <ContextMenuSubContent>
+              <ContextMenuSubContent
+                data-slot={SLOT.subContent}
+                sideOffset={subSideOffset}
+                alignOffset={subAlignOffset}
+                className={classNames?.subContent}
+              >
                 {item.children
                   .filter((child) => !child.hidden)
                   .map((child) => (
-                    <ActionRow key={child.id} item={child} onPick={onPick} />
+                    <ActionRow
+                      key={child.id}
+                      item={child}
+                      onPick={onPick}
+                      classNames={classNames}
+                    />
                   ))}
               </ContextMenuSubContent>
             </ContextMenuSub>
           );
         }
-        return <ActionRow key={item.id} item={item} onPick={onPick} />;
+        return <ActionRow key={item.id} item={item} onPick={onPick} classNames={classNames} />;
       })}
     </>
   );
@@ -157,24 +259,41 @@ export type ActionConfirmDialogProps = {
   item: ActionItem | null;
   /** Closed without acting: Cancel, Escape or the overlay. */
   onCancel: () => void;
+  /** Extra classes for the `confirm*` parts; the menu parts are ignored here. */
+  classNames?: ActionContextMenuClassNames;
 };
 
 /**
  * The confirmation before an item's handler: destructive tone for a destructive item, neutral
  * otherwise. The handler runs only from the confirm button.
  */
-export function ActionConfirmDialog({ item, onCancel }: ActionConfirmDialogProps) {
+export function ActionConfirmDialog({ item, onCancel, classNames }: ActionConfirmDialogProps) {
   const confirm = item?.confirm;
   return (
     <AlertDialog open={item !== null} onOpenChange={(open) => (open ? undefined : onCancel())}>
-      <AlertDialogContent tone={item?.destructive ? "destructive" : "neutral"}>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{confirm?.title}</AlertDialogTitle>
-          <AlertDialogDescription>{confirm?.description}</AlertDialogDescription>
+      <AlertDialogContent
+        data-slot={SLOT.confirm}
+        tone={item?.destructive ? "destructive" : "neutral"}
+        className={classNames?.confirm}
+      >
+        <AlertDialogHeader data-slot={SLOT.confirmHeader} className={classNames?.confirmHeader}>
+          <AlertDialogTitle data-slot={SLOT.confirmTitle} className={classNames?.confirmTitle}>
+            {confirm?.title}
+          </AlertDialogTitle>
+          <AlertDialogDescription
+            data-slot={SLOT.confirmDescription}
+            className={classNames?.confirmDescription}
+          >
+            {confirm?.description}
+          </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{confirm?.cancelLabel ?? "Cancel"}</AlertDialogCancel>
+        <AlertDialogFooter data-slot={SLOT.confirmFooter} className={classNames?.confirmFooter}>
+          <AlertDialogCancel data-slot={SLOT.confirmCancel} className={classNames?.confirmCancel}>
+            {confirm?.cancelLabel ?? "Cancel"}
+          </AlertDialogCancel>
           <AlertDialogAction
+            data-slot={SLOT.confirmAction}
+            className={classNames?.confirmAction}
             onClick={() => {
               if (item) run(item);
             }}
@@ -193,6 +312,9 @@ export function ActionContextMenu({
   children,
   onOpenChange,
   modal,
+  classNames,
+  subSideOffset,
+  subAlignOffset,
 }: ActionContextMenuProps) {
   const [confirmItem, setConfirmItem] = useState<ActionItem | null>(null);
 
@@ -205,11 +327,21 @@ export function ActionContextMenu({
     <>
       <ContextMenu onOpenChange={onOpenChange} modal={modal}>
         <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-        <ContextMenuContent className="w-56">
-          <ActionMenuItems actions={actions} onPick={pick} />
+        <ContextMenuContent data-slot={SLOT.content} className={cx("w-56", classNames?.content)}>
+          <ActionMenuItems
+            actions={actions}
+            onPick={pick}
+            classNames={classNames}
+            subSideOffset={subSideOffset}
+            subAlignOffset={subAlignOffset}
+          />
         </ContextMenuContent>
       </ContextMenu>
-      <ActionConfirmDialog item={confirmItem} onCancel={() => setConfirmItem(null)} />
+      <ActionConfirmDialog
+        item={confirmItem}
+        onCancel={() => setConfirmItem(null)}
+        classNames={classNames}
+      />
     </>
   );
 }
