@@ -4,11 +4,16 @@
 // and a hidden row that never shows. The shortcuts are bound while the card holds focus
 // (useActionShortcuts), the same list driving menu and keys. "Last action" logs what ran, so a
 // cancelled confirmation visibly runs nothing.
+// The second card shows the styling hooks (design#281): `classNames` per part, the stable
+// `data-slot` names, and `subSideOffset` / `subAlignOffset` placing the sub-menu flush with its
+// parent and level with its trigger.
 // Names are an invented estate: no real hostnames, IPs or people in a public repo.
 import { useState } from "react";
 import {
+  ACTION_CONTEXT_MENU_SLOTS,
   ActionConfirmDialog,
   ActionContextMenu,
+  type ActionContextMenuClassNames,
   type ActionEntry,
   type ActionItem,
   focusRing,
@@ -94,6 +99,47 @@ function LiveActionMenu() {
   );
 }
 
+/** A wider menu, roomier rows, muted icons and a confirm sheet without the tone mark. */
+const HOOKED: ActionContextMenuClassNames = {
+  content: "w-64!",
+  subContent: "min-w-56!",
+  item: "px-3!",
+  icon: "text-hn-ink-muted",
+  shortcut: "tracking-widest",
+  confirmHeader: "[&>[data-mark]]:hidden",
+  confirmCancel: "min-w-24",
+};
+
+function HookedActionMenu() {
+  const [last, setLast] = useState("none");
+  return (
+    <div className="flex flex-col gap-2">
+      <ActionContextMenu
+        actions={machineActions(setLast)}
+        classNames={HOOKED}
+        subSideOffset={0}
+        subAlignOffset={0}
+      >
+        <button
+          type="button"
+          data-testid="action-target-hooked"
+          className={`flex h-28 w-full cursor-default items-center justify-center rounded-hn-lg border border-dashed border-hn-line-strong bg-hn-surface-card font-hn-mono text-sm text-hn-ink-body select-none ${focusRing}`}
+        >
+          kran-05 · classNames, sub-menu offsets 0 / 0
+        </button>
+      </ActionContextMenu>
+      <span className="font-hn-mono text-[12.5px] text-hn-ink-muted">
+        last action: <span data-testid="action-last-hooked">{last}</span>
+      </span>
+      <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 font-hn-mono text-[11.5px] text-hn-ink-muted">
+        {Object.values(ACTION_CONTEXT_MENU_SLOTS).map((slot) => (
+          <li key={slot}>[data-slot="{slot}"]</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function ActionContextMenuScene() {
   return (
     <main className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-10 sm:px-10">
@@ -109,6 +155,12 @@ export function ActionContextMenuScene() {
       </header>
       <PreviewCard title="Icons, shortcuts, sub-menu, disabled, confirm" item="action-context-menu">
         <LiveActionMenu />
+      </PreviewCard>
+      <PreviewCard
+        title="Styling hooks: classNames, data-slot, sub-menu offsets"
+        item="action-context-menu"
+      >
+        <HookedActionMenu />
       </PreviewCard>
     </main>
   );
