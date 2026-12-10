@@ -7,7 +7,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { ITEM_SCENES } from "../gallery/levels";
 import { loadRegistry } from "../scripts/registry";
 import {
+  ACTION_CONTEXT_MENU_SLOTS,
   ActionContextMenu,
+  type ActionContextMenuClassNames,
+  type ActionContextMenuProps,
   type ActionEntry,
   type ActionGroup,
   type ActionItem,
@@ -257,6 +260,189 @@ describe("ActionContextMenu", () => {
         expect(b?.className).toContain("focus-visible:outline-hn-focus-ring");
       }
       expect(document.activeElement?.textContent).toBe("Cancel");
+    });
+  });
+});
+
+describe("styling hooks (design#281)", () => {
+  const icon = ({ className }: { className?: string }) => (
+    <svg data-testid="icon" className={className} />
+  );
+  const actions: ActionEntry[] = [
+    {
+      id: "terminal",
+      label: "Open terminal",
+      icon,
+      shortcut: { key: "t", meta: true, display: "⌘T" },
+      handler: () => {},
+    },
+    "separator",
+    {
+      id: "move",
+      label: "Move to quay",
+      icon,
+      handler: () => {},
+      children: [{ id: "quay-3", label: "Quay 3", handler: () => {} }],
+    },
+    {
+      id: "remove",
+      label: "Remove",
+      destructive: true,
+      handler: () => {},
+      confirm: { title: "Remove kran-04?", description: "Its pods move." },
+    },
+  ];
+  const classNames: Required<ActionContextMenuClassNames> = {
+    content: "x-content",
+    subContent: "x-sub-content",
+    item: "x-item",
+    subTrigger: "x-sub-trigger",
+    icon: "x-icon",
+    shortcut: "x-shortcut",
+    separator: "x-separator",
+    confirm: "x-confirm",
+    confirmHeader: "x-confirm-header",
+    confirmTitle: "x-confirm-title",
+    confirmDescription: "x-confirm-description",
+    confirmFooter: "x-confirm-footer",
+    confirmCancel: "x-confirm-cancel",
+    confirmAction: "x-confirm-action",
+  };
+  const slot = (name: string) => document.querySelectorAll(`[data-slot="${name}"]`);
+
+  function Styled(props: Partial<ActionContextMenuProps>) {
+    return (
+      <ActionContextMenu actions={actions} {...props}>
+        <div data-testid="target">kran-04</div>
+      </ActionContextMenu>
+    );
+  }
+
+  async function openSub() {
+    const trigger = row("move");
+    await act(async () => {
+      trigger?.focus();
+      trigger?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    });
+  }
+
+  test("every part carries its stable data-slot", async () => {
+    act(() => root.render(<Styled />));
+    await openMenu();
+    await openSub();
+    const S = ACTION_CONTEXT_MENU_SLOTS;
+    expect(slot(S.content)).toHaveLength(1);
+    expect(slot(S.content)[0]?.getAttribute("role")).toBe("menu");
+    expect(slot(S.subContent)).toHaveLength(1);
+    expect(slot(S.subContent)[0]?.getAttribute("role")).toBe("menu");
+    expect(slot(S.subContent)[0]?.textContent).toBe("Quay 3");
+    expect([...slot(S.item)].map((el) => el.getAttribute("data-action"))).toEqual([
+      "terminal",
+      "remove",
+      "quay-3",
+    ]);
+    expect([...slot(S.subTrigger)].map((el) => el.getAttribute("data-action"))).toEqual(["move"]);
+    expect(slot(S.shortcut)[0]?.textContent).toBe("⌘T");
+    expect(slot(S.separator)).toHaveLength(1);
+
+    await select(row("remove"));
+    expect(slot(S.confirm)[0]?.getAttribute("role")).toBe("alertdialog");
+    expect(slot(S.confirm)[0]?.getAttribute("data-tone")).toBe("destructive");
+    expect(slot(S.confirmHeader)[0]?.querySelector("[data-mark]")).not.toBeNull();
+    expect(slot(S.confirmTitle)[0]?.textContent).toBe("Remove kran-04?");
+    expect(slot(S.confirmDescription)[0]?.textContent).toBe("Its pods move.");
+    expect(slot(S.confirmFooter)).toHaveLength(1);
+    expect(slot(S.confirmCancel)[0]?.textContent).toBe("Cancel");
+    expect(slot(S.confirmAction)[0]?.textContent).toBe("Confirm");
+  });
+
+  test("classNames lands on each part, after the kit's own classes", async () => {
+    act(() => root.render(<Styled classNames={classNames} />));
+    await openMenu();
+    await openSub();
+    const S = ACTION_CONTEXT_MENU_SLOTS;
+    const cls = (name: string) => slot(name)[0]?.className ?? "";
+    expect(cls(S.content)).toContain("w-56");
+    expect(cls(S.content).endsWith("x-content")).toBe(true);
+    expect(cls(S.subContent)).toContain("x-sub-content");
+    for (const el of slot(S.item)) expect(el.className).toContain("x-item");
+    expect(row("remove")?.className).toContain("text-hn-status-crit");
+    expect(cls(S.subTrigger)).toContain("x-sub-trigger");
+    expect(cls(S.subTrigger)).not.toContain("x-item");
+    expect(cls(S.shortcut)).toContain("x-shortcut");
+    expect(cls(S.separator)).toContain("x-separator");
+    const icons = [...document.querySelectorAll("[data-testid=icon]")];
+    expect(icons).toHaveLength(2);
+    for (const el of icons) expect(el.getAttribute("class")).toBe("shrink-0 x-icon");
+
+    await select(row("remove"));
+    for (const part of [
+      "confirm",
+      "confirmHeader",
+      "confirmTitle",
+      "confirmDescription",
+      "confirmFooter",
+      "confirmCancel",
+      "confirmAction",
+    ] as const) {
+      expect(cls(S[part])).toContain(classNames[part]);
+    }
+    // A caller class on the buttons keeps the visible focus outline (design#274).
+    for (const part of ["confirmCancel", "confirmAction"] as const) {
+      expect(cls(S[part])).toContain("focus-visible:outline-solid");
+      expect(cls(S[part])).toContain("focus-visible:outline-hn-focus-ring");
+    }
+  });
+
+  test("without classNames the parts keep only the kit classes", async () => {
+    act(() => root.render(<Styled />));
+    await openMenu();
+    for (const el of document.querySelectorAll("[class]")) {
+      const tokens = (el.getAttribute("class") ?? "").split(" ");
+      expect(tokens.filter((t) => t.startsWith("x-") || t === "undefined")).toEqual([]);
+    }
+    expect(slot(ACTION_CONTEXT_MENU_SLOTS.content)[0]?.className.endsWith(" w-56")).toBe(true);
+    const icon = document.querySelector("[data-testid=icon]");
+    expect(icon?.getAttribute("class")).toBe("shrink-0");
+  });
+
+  describe("sub-menu offsets", () => {
+    // happy-dom lays nothing out: give the viewport a size and the trigger a box, then read the
+    // sub-menu's position off the Radix popper wrapper's transform.
+    beforeEach(() => {
+      for (const [k, v] of [
+        ["clientWidth", 1024],
+        ["clientHeight", 768],
+      ] as const) {
+        Object.defineProperty(document.documentElement, k, { configurable: true, value: v });
+      }
+    });
+    afterEach(() => {
+      for (const k of ["clientWidth", "clientHeight"]) {
+        Reflect.deleteProperty(document.documentElement, k);
+      }
+    });
+
+    async function subTransform(props: Partial<ActionContextMenuProps>) {
+      act(() => root.render(<Styled {...props} />));
+      await openMenu();
+      const trigger = row("move");
+      if (!trigger) throw new Error("no sub-menu trigger");
+      trigger.getBoundingClientRect = () =>
+        DOMRect.fromRect({ x: 100, y: 100, width: 200, height: 30 });
+      await openSub();
+      const sub = slot(ACTION_CONTEXT_MENU_SLOTS.subContent)[0];
+      return (sub?.parentElement as HTMLElement | null)?.style.transform;
+    }
+
+    test("default: 4 px off the parent, as the kit ContextMenuSubContent", async () => {
+      expect(await subTransform({})).toMatch(/^translate\(304px, /);
+    });
+
+    test("subSideOffset and subAlignOffset reach the sub-menu", async () => {
+      expect(await subTransform({ subSideOffset: 12, subAlignOffset: 7 })).toBe(
+        "translate(312px, 107px)"
+      );
     });
   });
 });
