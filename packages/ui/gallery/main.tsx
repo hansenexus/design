@@ -118,6 +118,7 @@ import {
 } from "../src";
 import { ActionContextMenuScene } from "./action-context-menu-scene";
 import { AlertDialogScene } from "./alert-dialog-scene";
+import { AvatarFallbackSpec } from "./avatar-fallback-spec";
 import { Charts } from "./charts";
 import { Workbench } from "./chrome";
 import { Controls } from "./controls";
@@ -1145,6 +1146,9 @@ function Layout() {
               <Avatar name="Ada Lovelace" size="lg" loading />
               <Avatar name="Grace Hopper" loading locale="de" />
             </div>
+          </Spec>
+          <Spec title="Avatar: custom fallback (icon, classes, px size, broken image)">
+            <AvatarFallbackSpec />
           </Spec>
           <Spec title="Separator: subtle, strong, vertical">
             <div className="flex flex-col gap-3 text-sm text-hn-ink-body">

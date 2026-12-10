@@ -771,7 +771,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "A round image with an initials fallback and a loading skeleton, on Radix Avatar.",
+      "description": "A round image with an initials or custom fallback and a loading skeleton, on Radix Avatar.",
       "meta": { "level": "atom" },
       "dependencies": ["radix-ui"],
       "registryDependencies": [
