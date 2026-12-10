@@ -1,5 +1,5 @@
 import { Avatar as AvatarPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cx } from "./cx";
 import { LAYOUT_COPY } from "./layout-copy";
 import { Skeleton } from "./skeleton";
@@ -17,6 +17,12 @@ const TEXT: Record<AvatarSize, string> = {
   lg: "text-base",
 };
 
+/** The initials type step for a pixel size: the step of the nearest token at or below it. */
+function textStep(px: number): AvatarSize {
+  if (px >= PX.lg) return "lg";
+  return px >= PX.md ? "md" : "sm";
+}
+
 /** Up to two initials: first and last word ("Ada Lovelace" → "AL"), one for a single word. */
 export function initials(name: string): string {
   const words = name
@@ -31,21 +37,33 @@ export function initials(name: string): string {
 export type AvatarProps = Omit<ComponentProps<typeof AvatarPrimitive.Root>, "children"> & {
   /** The person or thing; the accessible name and the source of the initials. */
   name: string;
-  /** Image URL. Until it loads, and if it fails, the initials show. */
+  /** Image URL. Until it loads, and if it fails, the fallback shows. */
   src?: string;
-  size?: AvatarSize;
+  /** A size token, or a diameter in px for a one-off circle (the 36 px of a FAQ card). */
+  size?: AvatarSize | number;
+  /**
+   * What shows in place of the image: an icon, a count, a glyph. Default: the initials of
+   * `name`. It sits in the aria-hidden fallback layer, so `name` stays the accessible name.
+   */
+  fallback?: ReactNode;
+  /**
+   * Classes on the fallback layer (background, ink, hover states), after its layout classes. When
+   * given, they replace the default ink colour, so a `text-*` here never fights it.
+   */
+  fallbackClassName?: string;
   /** The record behind the avatar is still loading: a circle skeleton, aria-busy. */
   loading?: boolean;
-  /** Wait this long before the initials replace a loading image, so fast images never flash them. */
+  /** Wait this long before the fallback replaces a loading image, so fast images never flash it. */
   fallbackDelayMs?: number;
   /** Language of the loading label. */
   locale?: StateLocale;
 };
 
 /**
- * A round picture of a person or machine. The image, else the initials on surface.raised; a
- * circle skeleton while the record loads. The root is the one named element (role=img), so a
- * screen reader hears the name once whichever of the three shows.
+ * A round picture of a person or machine. The image, else the fallback (the initials, or the
+ * `fallback` node such as an icon) on surface.raised; a circle skeleton while the record loads.
+ * The root is the one named element (role=img), so a screen reader hears the name once whichever
+ * of the three shows.
  */
 export function Avatar({
   name,
@@ -54,11 +72,14 @@ export function Avatar({
   loading = false,
   fallbackDelayMs,
   locale = "en",
+  fallback,
+  fallbackClassName,
   className,
   style,
   ...props
 }: AvatarProps) {
-  const px = PX[size];
+  const px = typeof size === "number" ? size : PX[size];
+  const step = typeof size === "number" ? textStep(size) : size;
   if (loading) {
     return (
       <span
@@ -90,11 +111,12 @@ export function Avatar({
         aria-hidden="true"
         delayMs={src ? fallbackDelayMs : undefined}
         className={cx(
-          "flex size-full items-center justify-center font-hn-sans font-semibold text-hn-ink-body select-none",
-          TEXT[size]
+          "flex size-full items-center justify-center font-hn-sans font-semibold select-none",
+          TEXT[step],
+          fallbackClassName ?? "text-hn-ink-body"
         )}
       >
-        {initials(name)}
+        {fallback ?? initials(name)}
       </AvatarPrimitive.Fallback>
     </AvatarPrimitive.Root>
   );

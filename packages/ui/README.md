@@ -234,6 +234,7 @@ import { Alert, Avatar, Banner, BetaBadge, BetaBanner, Card, CardBody, CardHeade
 <Alert tone="critical" title="Scale refused" action={<Button variant="secondary">View audit</Button>} />
 <Avatar name="Ada Lovelace" src={url} />                    {/* initials until the image loads */}
 <Avatar name="Ada Lovelace" loading />                      {/* circle skeleton */}
+<Avatar name="Frage" size={36} fallback={<HelpIcon />} fallbackClassName="bg-hn-surface-tint group-hover:bg-hn-action-primary" />
 <h2>Reports <BetaBadge /></h2>                              {/* role=img, aria-label "Beta" */}
 <BetaBanner locale="de" />                                  {/* role=status, "Beta-Funktion" */}
 ```
@@ -249,7 +250,9 @@ import { Alert, Avatar, Banner, BetaBadge, BetaBanner, Card, CardBody, CardHeade
   Alert (`role=status`) with `title` and `description`; pass `layout="banner"` for the page-wide
   rule. Default copy is `BETA_COPY.de|en` (`locale`, default `en`); every string has a prop.
 - **Avatar** is one `role=img` named by `name`; the image, the initials (`initials()`) or, with
-  `loading`, a circle skeleton.
+  `loading`, a circle skeleton. `fallback` puts any node (an icon, a count) in place of the
+  initials, still aria-hidden behind `name`; `fallbackClassName` styles that layer (background,
+  ink, `group-hover:` states) and replaces its default ink. `size` takes a token or a px diameter.
 - **Separator** is decorative unless `decorative={false}`; `tone="strong"` between groups.
 - **Accordion** is Radix: Enter/Space toggle, arrows, Home and End move; disabled items are
   skipped. An `AccordionContent` without children shows the locale's empty copy.
