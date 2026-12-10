@@ -9,6 +9,7 @@ import { type ReactNode, useState } from "react";
 import {
   addMonths,
   Calendar,
+  type CalendarDayState,
   Combobox,
   type ComboboxOption,
   DataTable,
@@ -28,6 +29,66 @@ import {
 
 const TODAY = new Date(2026, 8, 14);
 const day = (d: number) => new Date(2026, 8, d);
+
+// design#271: a booking calendar's availability per day, the shape of a booking wizard's
+// AvailabilityCalendar. Weekends are closed; the level is invented from the day number.
+type Level = "many" | "few" | "full";
+const LEVEL_LABEL: Record<Level, string> = {
+  many: "Viele frei",
+  few: "Wenig frei",
+  full: "Ausgebucht",
+};
+const LEVEL_BAR: Record<Level, string> = {
+  many: "bg-hn-status-ok",
+  few: "bg-hn-status-warn",
+  full: "bg-hn-line-strong",
+};
+const levelOf = (d: Date): Level | undefined => {
+  if (d.getDay() === 0 || d.getDay() === 6 || d.getMonth() !== 8 || d < TODAY) return undefined;
+  return d.getDate() % 7 === 3 ? "full" : d.getDate() % 3 === 0 ? "few" : "many";
+};
+const dayKey = (d: Date) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+
+function AvailabilityDay(d: Date, { selected }: CalendarDayState) {
+  const level = levelOf(d);
+  return (
+    <>
+      <span aria-hidden className={level === "full" ? "line-through" : undefined}>
+        {d.getDate()}
+      </span>
+      {level && (
+        <>
+          <span
+            aria-hidden
+            className={`mt-1 h-1 w-4 rounded-full ${selected ? "bg-hn-action-primary-ink" : LEVEL_BAR[level]}`}
+          />
+          <span className="sr-only">{LEVEL_LABEL[level]}</span>
+        </>
+      )}
+    </>
+  );
+}
+
+function availabilityDayProps(d: Date, { selected, outside }: CalendarDayState) {
+  const level = levelOf(d);
+  return {
+    "data-day": dayKey(d),
+    "data-level": level ?? "closed",
+    className: outside
+      ? "invisible"
+      : selected
+        ? undefined
+        : level === "full"
+          ? "[background:repeating-linear-gradient(135deg,transparent_0_6px,var(--hn-line-subtle)_6px_7px)]"
+          : level
+            ? "bg-hn-surface-tint"
+            : undefined,
+  };
+}
+
+// design#282: days already blocked, marked through dayProps and disabled.
+const BLOCKED = [day(17), day(24)];
+const isBlocked = (d: Date) => BLOCKED.some((b) => b.getTime() === d.getTime());
 
 function Spec({
   title,
@@ -261,6 +322,8 @@ export function Data() {
   const [single, setSingle] = useState<Date | null>(day(18));
   const [range, setRange] = useState<DateRange | null>({ from: day(21), to: day(25) });
   const [booked, setBooked] = useState<Date | null>(day(22));
+  const [slot, setSlot] = useState<Date | null>(day(16));
+  const [blockDays, setBlockDays] = useState<Date[]>([day(15), day(22), day(23)]);
   return (
     <main className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-10 sm:px-10">
       <header className="flex flex-col gap-2">
@@ -322,6 +385,43 @@ export function Data() {
               max={addMonths(TODAY, 3)}
               fill
               className="[--hn-calendar-cell:2.5rem] sm:[--hn-calendar-cell:2.75rem]"
+            />
+          </Card>
+        </Spec>
+        <Spec title="Calendar: renderDay + dayProps, availability per day (de)" wide>
+          <Card>
+            <Calendar
+              locale="de"
+              today={TODAY}
+              selected={slot}
+              onSelect={setSlot}
+              min={TODAY}
+              startMonth={TODAY}
+              endMonth={TODAY}
+              isDateDisabled={(d) => levelOf(d) === undefined || levelOf(d) === "full"}
+              fill
+              className="[--hn-calendar-cell:3.5rem]"
+              classNames={{ day: "flex-col font-semibold" }}
+              renderDay={AvailabilityDay}
+              dayProps={availabilityDayProps}
+            />
+          </Card>
+        </Spec>
+        <Spec title="Calendar: multiple (de), past and blocked days off, blocked marked">
+          <Card>
+            <Calendar
+              mode="multiple"
+              locale="de"
+              today={TODAY}
+              selected={blockDays}
+              onSelect={setBlockDays}
+              min={TODAY}
+              isDateDisabled={isBlocked}
+              dayProps={(d) =>
+                isBlocked(d)
+                  ? { "data-blocked": "", className: "bg-hn-surface-tint text-hn-status-crit" }
+                  : null
+              }
             />
           </Card>
         </Spec>
