@@ -142,6 +142,7 @@ import {
   useDelayedVisibility,
   useMotionMs,
 } from "../src";
+import { ChatMarkdown } from "../src/markdown/index";
 import { ChartCard } from "./charts";
 import { Bell, More, Restart, Server } from "./icons";
 import { DemoShell } from "./shell";
@@ -718,6 +719,15 @@ export const DEMOS: Record<string, () => ReactNode> = {
   ),
   "data-table": () => <DataTable columns={COLUMNS} rows={ROWS} getRowId={(r) => r.id} />,
   chart: () => <ChartCard spec={HOURS_BY_TRADE} height={160} />,
+  "chat-markdown": () => (
+    <div className="max-w-[320px] rounded-hn-lg bg-hn-action-primary px-3 py-2 text-sm text-hn-action-primary-ink">
+      <ChatMarkdown>
+        {
+          "**Samstag** 9–13 Uhr\n\n- Hörtest kostenlos\n- Anpassung ab 40 €\n\n[Termin buchen](https://example.com/termin)"
+        }
+      </ChatMarkdown>
+    </div>
+  ),
   sheet: () => (
     <Sheet>
       <SheetTrigger asChild>

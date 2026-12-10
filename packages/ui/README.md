@@ -383,6 +383,30 @@ const config = {
   leaves series out. Swatches are `aria-hidden`: the label carries the name, so colour is never the
   only cue. Keep amber and coral series away from warn and crit status UI, or tone the series.
 
+### Chat Markdown
+
+A chat message's Markdown (design#272), on its own entry so the core never loads
+react-markdown: `@hansenexus/ui/markdown` needs `react-markdown` (`^10`) and `remark-gfm` (`^4`),
+optional peers. Same props as the old `@hn-monorepo/ui` `ChatMarkdown`, so the swap is an import.
+
+```tsx
+import { ChatMarkdown } from "@hansenexus/ui/markdown";
+
+<div className="rounded-hn-lg bg-hn-action-primary px-3 py-2 text-sm text-hn-action-primary-ink">
+  <ChatMarkdown>{reply}</ChatMarkdown>
+</div>
+```
+
+- **No `.prose`**: the wrapper is `text-inherit`, so text, code tints, table borders and the link
+  focus ring all take the bubble's own colour (`currentColor`).
+- **Tight rhythm**: `leading-snug`, `my-1` on paragraphs and lists, `my-0.5` on items, disc and
+  decimal lists at `pl-5`, `h1` at `text-base`, `h2` and `h3` at `text-sm`, all semibold; first and
+  last block flush with the bubble's padding.
+- **GFM**: tables (scroll sideways when wide), strikethrough, task lists, autolinks.
+- **Links** open in a new tab with `rel="noopener noreferrer"`. Raw HTML in the source renders as
+  text, and `javascript:` or `data:` targets are dropped.
+- The registry item `chat-markdown` copies the same file and adds both packages.
+
 ### Overlays and navigation
 
 ```tsx
