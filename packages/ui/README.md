@@ -26,13 +26,19 @@ bun add @hansenexus/ui @hansenexus/tokens react react-dom
 
 ## Styles
 
-With Tailwind v4, let Tailwind see the package's classes:
+With Tailwind v4, let Tailwind see the package's classes by importing `source.css`:
 
 ```css
 @import "tailwindcss";
 @import "@hansenexus/tokens/tailwind.css";
-@source "../node_modules/@hansenexus/ui/dist";
+@import "@hansenexus/ui/source.css";
 ```
+
+`source.css` holds `@source "./dist"`, relative to the installed package, so it finds the classes
+in any install layout (isolated store, hoisted workspace root, a Docker image built with
+`bun install --linker hoisted`). Do not hand-write `@source "../node_modules/@hansenexus/ui/dist"`:
+that path holds in one layout only, and Tailwind skips a missing `@source` without a warning, so a
+build in another layout ships none of the kit's utilities (design#288).
 
 Without Tailwind, import the prebuilt utilities (they include the token variables):
 
@@ -174,13 +180,29 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
 ### Forms
 
 ```tsx
-import { Button, Checkbox, Field, FormAlert, Input, RadioGroup, RadioGroupItem, Spinner } from "@hansenexus/ui";
+import {
+  Button,
+  Checkbox,
+  Field,
+  FormAlert,
+  Input,
+  RadioGroup,
+  RadioGroupItem,
+  Spinner,
+} from "@hansenexus/ui";
 
 <form noValidate aria-busy={pending || undefined} onSubmit={submit}>
   {result === "invalid" && <FormAlert kind="invalid" locale="de" />}
   {result === "server-error" && <FormAlert kind="server-error" locale="de" />}
-  <fieldset disabled={pending}>                        {/* pending: every control off */}
-    <Field label="Maschinenname" help="Kleinbuchstaben und Bindestriche." error={errors.name} required>
+  <fieldset disabled={pending}>
+    {" "}
+    {/* pending: every control off */}
+    <Field
+      label="Maschinenname"
+      help="Kleinbuchstaben und Bindestriche."
+      error={errors.name}
+      required
+    >
       <Input mono name="name" />
     </Field>
     <Field label="Umgebung" error={errors.env} required>
@@ -197,7 +219,7 @@ import { Button, Checkbox, Field, FormAlert, Input, RadioGroup, RadioGroupItem, 
     {pending && <Spinner label={STATE_COPY.de.form.pending} />}
     {pending ? STATE_COPY.de.form.pending : "Maschine anlegen"}
   </Button>
-</form>
+</form>;
 ```
 
 - **Field** takes one control and gives it `id`, `aria-labelledby` (the label), `aria-describedby`
@@ -373,14 +395,20 @@ Recharts-free half, so an app without charts never loads it; `@hansenexus/ui/cha
 `recharts` (an optional peer, `^3`).
 
 ```tsx
-import { type ChartConfig, ChartContainer, ChartLegendContent, ChartTooltipContent, chartColor } from "@hansenexus/ui";
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartLegendContent,
+  ChartTooltipContent,
+  chartColor,
+} from "@hansenexus/ui";
 import { ChartTooltip } from "@hansenexus/ui/chart";
 import { Bar, BarChart, ResponsiveContainer, XAxis } from "recharts";
 
 const config = {
-  carpentry: { label: "Carpentry" },          // chart.series-1
-  roofing: { label: "Roofing" },              // chart.series-2
-  failed: { label: "Failed", tone: "crit" },  // status.crit, takes no series hue
+  carpentry: { label: "Carpentry" }, // chart.series-1
+  roofing: { label: "Roofing" }, // chart.series-2
+  failed: { label: "Failed", tone: "crit" }, // status.crit, takes no series hue
 } satisfies ChartConfig;
 
 <ChartContainer config={config}>
@@ -388,11 +416,13 @@ const config = {
     <BarChart data={weeks}>
       <XAxis dataKey="week" />
       <ChartTooltip content={<ChartTooltipContent unit="h" />} />
-      {Object.keys(config).map((k) => <Bar key={k} dataKey={k} stackId="t" fill={chartColor(k)} />)}
+      {Object.keys(config).map((k) => (
+        <Bar key={k} dataKey={k} stackId="t" fill={chartColor(k)} />
+      ))}
     </BarChart>
   </ResponsiveContainer>
   <ChartLegendContent />
-</ChartContainer>
+</ChartContainer>;
 ```
 
 - **ChartConfig** maps a series key (a data field, or a slice name for a pie) to its label and,
@@ -420,7 +450,7 @@ import { ChatMarkdown } from "@hansenexus/ui/markdown";
 
 <div className="rounded-hn-lg bg-hn-action-primary px-3 py-2 text-sm text-hn-action-primary-ink">
   <ChatMarkdown>{reply}</ChatMarkdown>
-</div>
+</div>;
 ```
 
 - **No `.prose`**: the wrapper is `text-inherit`, so text, code tints, table borders and the link
@@ -716,11 +746,11 @@ the hosted site (design.hansenexus.dev, a static build, nothing writes) the cont
 prefilled issue in hansenexus/design ("decide <category> <winner>", rationale and the command in
 the body) for an agent to run. Decided categories show no control, and agents never press it.
 
-| Category | Winner | Decided | In the kit |
-| --- | --- | --- | --- |
-| `skeleton-style` | pulse | 2026-09-27 | `Skeleton` pulses by default; reduced motion holds it on skeleton.base |
-| `illustration-style` | geometric | 2026-09-27 | All eight motifs of [`@hansenexus/illustrations`](../illustrations); the gallery's `states` scene fills the EmptyState/ErrorState slot with them |
-| `shell-layout` | floating-panels (glass off) | 2026-09-29 | [`@hansenexus/shell`](../shell), flat; the gallery's `shell` scene and the board's winner mount the package |
+| Category             | Winner                      | Decided    | In the kit                                                                                                                                       |
+| -------------------- | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `skeleton-style`     | pulse                       | 2026-09-27 | `Skeleton` pulses by default; reduced motion holds it on skeleton.base                                                                           |
+| `illustration-style` | geometric                   | 2026-09-27 | All eight motifs of [`@hansenexus/illustrations`](../illustrations); the gallery's `states` scene fills the EmptyState/ErrorState slot with them |
+| `shell-layout`       | floating-panels (glass off) | 2026-09-29 | [`@hansenexus/shell`](../shell), flat; the gallery's `shell` scene and the board's winner mount the package                                      |
 
 `shell-layout` (level `template`) was the first vote of `@hansenexus/shell`
 (`dec_2026-09-29_global-design-shell-gallery-atomic`). It compared rail + collapsible sidebar

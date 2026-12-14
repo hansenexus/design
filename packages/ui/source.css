@@ -1,0 +1,4 @@
+/* Tailwind v4: scan the kit's compiled classes. The path is relative to this file, so it holds
+   wherever the package manager puts the package (isolated store, hoisted root, Docker image).
+   Use: @import "@hansenexus/ui/source.css"; */
+@source "./dist";
