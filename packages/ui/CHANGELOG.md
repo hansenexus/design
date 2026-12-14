@@ -3,6 +3,21 @@
 Earlier versions (0.1.0 to 0.8.0) have no entry here; their notes are the GitHub releases of the
 `ui-v*` tags and the merged PRs.
 
+## 0.11.0
+
+Needs `@hansenexus/tokens` `^0.14.0`, as 0.10.0 did. No new dependency.
+
+### Added
+
+- `@hansenexus/ui/source.css` (design#288): one line, `@source "./dist";`, resolved relative to the
+  installed package. Tailwind v4 apps replace their hand-written
+  `@source "../node_modules/@hansenexus/ui/dist"` with `@import "@hansenexus/ui/source.css";`.
+  The hand-written path only held where the package sat at that exact spot; under
+  `bun install --linker hoisted` (Docker images) it pointed at nothing, Tailwind skipped it
+  silently, and production shipped none of the kit's utilities (hn-monorepo#4015). A test compiles
+  through the import in an isolated and a hoisted `node_modules` layout and checks that
+  `bg-hn-action-accent` is emitted.
+
 ## 0.10.0
 
 Needs `@hansenexus/tokens` `^0.14.0`, as 0.9.0 did. No new runtime dependency: `dependencies` is
