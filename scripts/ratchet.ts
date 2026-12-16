@@ -25,6 +25,8 @@ export const EXEMPT: Record<string, string> = {
   "scripts/wallpaper/brands/bargsten.ts":
     "a client's own brand colours, not the hansenexus palette",
   "scripts/wallpaper.test.ts": "SVG fixtures for the mark reader",
+  "brand/email-signature/":
+    "mail clients strip <style> and know no CSS variables: signature HTML carries literal inline colours",
 };
 
 const TEXT = new Set([
